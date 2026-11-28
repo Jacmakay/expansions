@@ -1,74 +1,60 @@
 -- Ichigo Bankai Sage Mode
--- Rush Duel | ID 190019197
--- DARK / Level 9 / Spellcaster / Fusion / Effect
--- Fusion Materials: "The Shinigami From Afar - Born in the Dark" (190019100)
---                   + 1 Spellcaster monster
 local s,id=GetID()
-local SHINIGAMI_ID=190019100
-
 function s.initial_effect(c)
-    -- Fusion Materials
-    c:EnableReviveLimit()
-    Fusion.AddProcMix(c,true,true,SHINIGAMI_ID,s.matfilter)
+ c:EnableReviveLimit()
+ Fusion.AddProcMix(c,false,false,190019100,s.material)
+ local e=Effect.CreateEffect(c)
+ e:SetCategory(CATEGORY_DESTROY)
+ e:SetType(EFFECT_TYPE_IGNITION)
+ e:SetRange(LOCATION_MZONE)
+ e:SetCountLimit(1)
+ e:SetCost(s.cost)
+ e:SetTarget(s.target)
+ e:SetOperation(s.operation)
+ c:RegisterEffect(e)
 
-    -- [REQUIREMENT] Shuffle 2 Spell Cards from your GY into the Deck.
-    -- [EFFECT] Gain 1000 ATK this turn, then optionally destroy an
-    -- opponent's Spell Card. If destroyed, gain piercing this turn.
-    local e1=Effect.CreateEffect(c)
-    e1:SetCategory(CATEGORY_ATKCHANGE+CATEGORY_DESTROY)
-    e1:SetType(EFFECT_TYPE_IGNITION)
-    e1:SetRange(LOCATION_MZONE)
-    e1:SetCountLimit(1)
-    e1:SetCost(s.cost)
-    e1:SetOperation(s.operation)
-    c:RegisterEffect(e1)
+end
+s.listed_names={190019100}
+
+function s.material(c,fc,sumtype,tp,sub,mg,sg,contact)
+ return c:IsRace(RACE_SPELLCASTER,fc,sumtype,tp)
 end
 
-function s.matfilter(c,fc,sumtype,tp,sub,mg,sg,contact)
-    return c:IsRace(RACE_SPELLCASTER)
+function s.recycle(c)
+ return c:IsType(TYPE_SPELL) and c:IsAbleToDeckAsCost()
 end
-
-function s.spellcostfilter(c)
-    return c:IsType(TYPE_SPELL) and c:IsAbleToDeckAsCost()
-end
-
 function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
-    if chk==0 then
-        return Duel.IsExistingMatchingCard(s.spellcostfilter,tp,LOCATION_GRAVE,0,2,nil)
-    end
-    Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
-    local g=Duel.SelectMatchingCard(tp,s.spellcostfilter,tp,LOCATION_GRAVE,0,2,2,nil)
-    Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_COST)
+ if chk==0 then return Duel.IsExistingMatchingCard(s.recycle,tp,LOCATION_GRAVE,0,2,nil) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
+ local g=Duel.SelectMatchingCard(tp,s.recycle,tp,LOCATION_GRAVE,0,2,2,nil)
+ Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_COST)
 end
 
-function s.destroyfilter(c)
-    return c:IsType(TYPE_SPELL) and c:IsDestructable()
+function s.apply(c,source,code,value)
+ local e=Effect.CreateEffect(source)
+ e:SetType(EFFECT_TYPE_SINGLE)
+ e:SetCode(code)
+ e:SetValue(value)
+ e:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)
+ c:RegisterEffect(e)
 end
 
+function s.spell(c)
+ return c:IsSpell() -- face-down cards are not excluded by the supplied wording
+end
+function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
+ if chk==0 then return true end
+ Duel.SetPossibleOperationInfo(0,CATEGORY_DESTROY,nil,1,1-tp,LOCATION_SZONE)
+end
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
-    local c=e:GetHandler()
-    if not c:IsFaceup() or not c:IsLocation(LOCATION_MZONE) then return end
-
-    -- +1000 ATK until the end of this turn
-    local e1=Effect.CreateEffect(c)
-    e1:SetType(EFFECT_TYPE_SINGLE)
-    e1:SetCode(EFFECT_UPDATE_ATTACK)
-    e1:SetValue(1000)
-    e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
-    c:RegisterEffect(e1)
-
-    -- Destroying a Spell is optional; selecting zero cards skips it.
-    if not Duel.IsExistingMatchingCard(s.destroyfilter,tp,0,LOCATION_SZONE,1,nil) then return end
-    Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
-    local g=Duel.SelectMatchingCard(tp,s.destroyfilter,tp,0,LOCATION_SZONE,0,1,nil)
-    if #g==0 then return end
-    if Duel.Destroy(g,REASON_EFFECT)==0 then return end
-
-    -- Piercing battle damage until the end of this turn
-    if not c:IsFaceup() or not c:IsLocation(LOCATION_MZONE) then return end
-    local e2=Effect.CreateEffect(c)
-    e2:SetType(EFFECT_TYPE_SINGLE)
-    e2:SetCode(EFFECT_PIERCE)
-    e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
-    c:RegisterEffect(e2)
+ local c=e:GetHandler()
+ if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
+ s.apply(c,c,EFFECT_UPDATE_ATTACK,1000)
+ if not Duel.IsExistingMatchingCard(s.spell,tp,0,LOCATION_SZONE,1,nil) or not Duel.SelectYesNo(tp,aux.Stringid(id,0)) then return end
+ Duel.BreakEffect()
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
+ local g=Duel.SelectMatchingCard(tp,s.spell,tp,0,LOCATION_SZONE,1,1,nil)
+ if #g>0 and Duel.Destroy(g,REASON_EFFECT)>0 and c:IsRelateToEffect(e) and c:IsFaceup() then
+  s.apply(c,c,EFFECT_PIERCE,1)
+ end
 end
