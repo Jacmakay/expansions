@@ -42,11 +42,11 @@ end
 function s.matfilter(c,recycle)
  if not c:IsMonster() then return false end
  if c:IsLocation(LOCATION_MZONE) and not c:IsFaceup() then return false end
- if recycle then return c:IsAbleToDeck() end
+ if recycle then return c:IsAbleToDeck() or c:IsAbleToExtra() end
  return c:IsAbleToGrave()
 end
 function s.groupcheck(tp,sg,fc)
- return sg:IsExists(s.dark,1,nil)
+ return sg:IsExists(s.dark,1,nil) or sg:IsExists(Card.IsCode,1,nil,190019808)
 end
 function s.fusfilter(c,e,tp,mg,ignore_dark)
  if not c:IsType(TYPE_FUSION) or not c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false) then return false end

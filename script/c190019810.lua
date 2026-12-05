@@ -55,7 +55,14 @@ function s.earth(c) return c:IsAttribute(ATTRIBUTE_EARTH) end
 function s.wind(c) return c:IsAttribute(ATTRIBUTE_WIND) end
 function s.monprotect(e,re,rp) return rp~=e:GetHandlerPlayer() and re:IsActiveType(TYPE_MONSTER) end
 function s.spellprotect(e,re,rp) return rp~=e:GetHandlerPlayer() and re:IsActiveType(TYPE_SPELL) end
-function s.attrcost(c,a) return c:IsMonster() and c:IsAttribute(a) and c:IsAbleToDeckAsCost() end
+function s.attrcost(c,a)
+ if not c:IsMonster() or not c:IsAttribute(a) then return false end
+ -- Rush Duel Ritual Monsters, like Fusion Monsters, return to the Extra Deck.
+ if c:IsType(TYPE_FUSION|TYPE_RITUAL) then
+  return c:IsAbleToExtraAsCost()
+ end
+ return c:IsAbleToDeckOrExtraAsCost()
+end
 function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
  local dg=Duel.GetMatchingGroup(s.attrcost,tp,LOCATION_GRAVE,0,nil,ATTRIBUTE_DARK)
  local wg=Duel.GetMatchingGroup(s.attrcost,tp,LOCATION_GRAVE,0,nil,ATTRIBUTE_WIND)
@@ -64,6 +71,7 @@ function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
  local g=dg:Filter(function(c) return wg:IsExists(aux.TRUE,1,c) end,nil):Select(tp,1,1,nil)
  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
  g:Merge(wg:Select(tp,1,1,g:GetFirst()))
+ -- SendtoDeck automatically redirects Rush Fusion and Ritual Monsters to the Extra Deck.
  Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_COST)
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
