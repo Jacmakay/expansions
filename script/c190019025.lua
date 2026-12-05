@@ -28,7 +28,7 @@ function s.costfilter(c)
 	return c:IsMonster()
 		and c:IsAttribute(ATTRIBUTE_DARK)
 		and c:IsRace(RACE_GALAXY)
-		and c:IsAbleToDeckAsCost()
+		and (c:IsAbleToDeckAsCost() or c:IsAbleToExtraAsCost())
 end
 
 --[REQUIREMENT]
