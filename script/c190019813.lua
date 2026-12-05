@@ -17,7 +17,8 @@ function s.dark(c)
  return c:IsMonster() and c:IsAttribute(ATTRIBUTE_DARK) and c:IsRace(RACE_SPELLCASTER)
 end
 function s.costfilter(c)
- return s.dark(c) and c:IsAbleToDeckAsCost()
+ -- Include eligible Fusion and Rush Ritual Monsters in the return cost.
+ return s.dark(c) and c:IsAbleToDeckOrExtraAsCost()
 end
 function s.handfilter(c)
  return s.dark(c) and c:IsAbleToGraveAsCost()
