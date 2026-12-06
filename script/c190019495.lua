@@ -9,9 +9,9 @@ function s.initial_effect(c)
     -- Permit genuine Level 0 rather than the core's usual minimum of 1.
     local e0=Effect.CreateEffect(c)
     e0:SetType(EFFECT_TYPE_SINGLE)
-    e0:SetProperty(EFFECT_FLAG_SINGLE_RANGE|EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE)
+    e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE)
     e0:SetCode(EFFECT_ALLOW_NEGATIVE)
-    e0:SetRange(LOCATION_MZONE)
+    e0:SetValue(1)
     c:RegisterEffect(e0)
     -- Name becomes Dawn - The Fallen Destruction on field or in GY.
     local e1=Effect.CreateEffect(c)

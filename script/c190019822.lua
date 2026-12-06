@@ -83,6 +83,15 @@ end
 -- Ritual selection uses a custom exact location/material pool. All materials are sent, not tributed.
 
 function s.initial_effect(c)
+    -- Level 0 support: allow the original Level in every location.
+    do
+        local level0=Effect.CreateEffect(c)
+        level0:SetType(EFFECT_TYPE_SINGLE)
+        level0:SetCode(EFFECT_ALLOW_NEGATIVE)
+        level0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE)
+        level0:SetValue(1)
+        c:RegisterEffect(level0)
+    end
  H.name(c,DAWN,LOCATION_GRAVE)
  local f=H.named(190019820,190019821)
  H.ign(c,CATEGORY_TOHAND|CATEGORY_SPECIAL_SUMMON,function(e,tp,chk) return H.recost(tp,chk,Card.IsMonster,1) end,function(e,tp) return H.canadd(tp,f) or H.canfuse(e,tp,false) end,function(e,tp)

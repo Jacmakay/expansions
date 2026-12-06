@@ -2,6 +2,15 @@
 -- Custom Rush Duel | 190019163
 local s,id=GetID()
 function s.initial_effect(c)
+    -- Level 0 support: allow the original Level in every location.
+    do
+        local level0=Effect.CreateEffect(c)
+        level0:SetType(EFFECT_TYPE_SINGLE)
+        level0:SetCode(EFFECT_ALLOW_NEGATIVE)
+        level0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE)
+        level0:SetValue(1)
+        c:RegisterEffect(level0)
+    end
     c:EnableReviveLimit()
     Fusion.AddProcMix(c,false,true,190019199,190019100)
     local ei=Effect.CreateEffect(c)

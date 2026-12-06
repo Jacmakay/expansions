@@ -54,6 +54,15 @@ end
 function H.ign(c,cat,cost,check,op) return H.register(c,EFFECT_TYPE_IGNITION,EVENT_FREE_CHAIN,cat,cost,check,op) end
 
 function s.initial_effect(c)
+    -- Level 0 support: allow the original Level in every location.
+    do
+        local level0=Effect.CreateEffect(c)
+        level0:SetType(EFFECT_TYPE_SINGLE)
+        level0:SetCode(EFFECT_ALLOW_NEGATIVE)
+        level0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE)
+        level0:SetValue(1)
+        c:RegisterEffect(level0)
+    end
  H.ssproc(c); H.name(c,SEVENS,LOCATION_MZONE|LOCATION_GRAVE)
  H.ign(c,CATEGORY_ATKCHANGE|CATEGORY_TOHAND,function(e,tp,chk) return H.discard(tp,chk) end,nil,function(e,tp)
   H.atk(e,Duel.GetMatchingGroupCount(H.zero,tp,LOCATION_GRAVE,0,nil)*300); H.add(tp,H.named(FZERO),true)

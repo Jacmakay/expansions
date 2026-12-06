@@ -54,6 +54,15 @@ end
 function H.ign(c,cat,cost,check,op) return H.register(c,EFFECT_TYPE_IGNITION,EVENT_FREE_CHAIN,cat,cost,check,op) end
 
 function s.initial_effect(c)
+    -- Level 0 support: allow the original Level in every location.
+    do
+        local level0=Effect.CreateEffect(c)
+        level0:SetType(EFFECT_TYPE_SINGLE)
+        level0:SetCode(EFFECT_ALLOW_NEGATIVE)
+        level0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE)
+        level0:SetValue(1)
+        c:RegisterEffect(level0)
+    end
  H.name(c,DAWN,LOCATION_GRAVE)
  H.ign(c,CATEGORY_TOHAND,function(e,tp,chk) return H.recost(tp,chk,H.darkspell,1) end,nil,function(e,tp)
   if not H.live(e) then return end

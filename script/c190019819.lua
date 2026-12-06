@@ -60,6 +60,15 @@ function H.canopp(tp) return H.exists(tp,H.destroyable,0,LOCATION_ONFIELD) end
 function H.dawn(tp) return H.exists(tp,H.named(DAWN),LOCATION_GRAVE) end
 
 function s.initial_effect(c)
+    -- Level 0 support: allow the original Level in every location.
+    do
+        local level0=Effect.CreateEffect(c)
+        level0:SetType(EFFECT_TYPE_SINGLE)
+        level0:SetCode(EFFECT_ALLOW_NEGATIVE)
+        level0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE)
+        level0:SetValue(1)
+        c:RegisterEffect(level0)
+    end
  c:EnableReviveLimit(); Fusion.AddProcMix(c,false,false,DAWN,LINAC); H.protect(c,false,true)
  H.ign(c,CATEGORY_DESTROY|CATEGORY_ATKCHANGE,function(e,tp,chk) return H.paircost(tp,chk,H.zero,H.galaxy) end,function(e,tp) return H.canopp(tp) end,function(e,tp)
   if H.dest(tp,1)>0 and H.dawn(tp) and H.live(e) then H.atk(e,2600); H.effect(e:GetHandler(),EFFECT_PIERCE,1,ENDRESET) end
