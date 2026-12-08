@@ -53,6 +53,15 @@ function H.register(c,typ,code,category,cost,check,op,cond,hard)
 end
 function H.ign(c,cat,cost,check,op) return H.register(c,EFFECT_TYPE_IGNITION,EVENT_FREE_CHAIN,cat,cost,check,op) end
 
+-- Both the mill and the hand discard are activation costs.
+function s.cost(e,tp,chk)
+ if chk==0 then
+  return Duel.IsPlayerCanDiscardDeckAsCost(tp,2) and H.discard(tp,0)
+ end
+ Duel.DiscardDeck(tp,2,REASON_COST)
+ H.discard(tp,1)
+end
+
 function s.initial_effect(c)
     -- Level 0 support: allow the original Level in every location.
     do
@@ -64,7 +73,7 @@ function s.initial_effect(c)
         c:RegisterEffect(level0)
     end
  H.ssproc(c); H.name(c,SEVENS,LOCATION_MZONE|LOCATION_GRAVE)
- H.ign(c,CATEGORY_ATKCHANGE|CATEGORY_TOHAND,function(e,tp,chk) return H.discard(tp,chk) end,nil,function(e,tp)
+ H.ign(c,CATEGORY_ATKCHANGE|CATEGORY_TOHAND,s.cost,nil,function(e,tp)
   H.atk(e,Duel.GetMatchingGroupCount(H.zero,tp,LOCATION_GRAVE,0,nil)*300); H.add(tp,H.named(FZERO),true)
  end)
 end
