@@ -44,8 +44,14 @@ function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function s.ritlev(e,rc)
     -- Only the specified Level 12 Ritual Monster gets the level substitution.
-    if rc and rc:IsCode(TRUE_BANKAI) then return 12 end
-    return e:GetHandler():GetLevel()
+    local lv=e:GetHandler():GetLevel()
+    if rc and rc:IsCode(TRUE_BANKAI) then
+        -- The material may count as its normal Level OR as Level 12.
+        -- Encode both choices without changing its actual Level on the field.
+        if lv>0 and lv~=12 then return (lv<<16)|12 end
+        return 12
+    end
+    return lv
 end
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
     local c=e:GetHandler()
