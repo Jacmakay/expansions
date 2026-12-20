@@ -153,23 +153,19 @@ function s.initial_effect(c)
  s.listed_names={190019330}
  single(c,EFFECT_INDESTRUCTABLE_BATTLE,1,M,function(e) return e:GetHandler():IsAttackPos() end)
  single(c,EFFECT_AVOID_BATTLE_DAMAGE,1,M)
- -- Mandatory damage before damage calculation when battling either way.
+ -- Automatic effect damage before damage calculation; does not start a Chain.
  local e=Effect.CreateEffect(c)
- e:SetCategory(CATEGORY_DAMAGE)
- e:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_TRIGGER_F)
+ e:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_CONTINUOUS)
  e:SetCode(EVENT_BATTLE_CONFIRM)
  e:SetCondition(function(e,tp)
   local tc=e:GetHandler():GetBattleTarget()
   return tc~=nil and tc:IsControler(1-tp)
  end)
- e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk)
-  if chk==0 then return true end
-  local tc=e:GetHandler():GetBattleTarget()
-  Duel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,tc and math.max(0,tc:GetAttack()) or 0)
- end)
  e:SetOperation(function(e,tp)
   local tc=e:GetHandler():GetBattleTarget()
-  if tc and tc:IsRelateToBattle() then Duel.Damage(1-tp,math.max(0,tc:GetAttack()),REASON_EFFECT) end
+  if tc and tc:IsRelateToBattle() then
+   Duel.Damage(1-tp,math.max(0,tc:GetAttack()),REASON_EFFECT)
+  end
  end)
  c:RegisterEffect(e)
  register(c,'monster',mill(3),function(e,tp) return ex(tp,face,0,M) end,function(e,tp)

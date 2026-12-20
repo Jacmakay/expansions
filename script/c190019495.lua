@@ -9,9 +9,9 @@ function s.initial_effect(c)
     -- Permit genuine Level 0 rather than the core's usual minimum of 1.
     local e0=Effect.CreateEffect(c)
     e0:SetType(EFFECT_TYPE_SINGLE)
-    e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE)
+    e0:SetProperty(EFFECT_FLAG_SINGLE_RANGE|EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE)
     e0:SetCode(EFFECT_ALLOW_NEGATIVE)
-    e0:SetValue(1)
+    e0:SetRange(LOCATION_MZONE)
     c:RegisterEffect(e0)
     -- Name becomes Dawn - The Fallen Destruction on field or in GY.
     local e1=Effect.CreateEffect(c)
@@ -21,7 +21,7 @@ function s.initial_effect(c)
     e1:SetRange(LOCATION_MZONE|LOCATION_GRAVE)
     e1:SetValue(DAWN)
     c:RegisterEffect(e1)
-    -- Special Summon procedure from the hand or GY, not an activated effect.
+    -- Special Summon procedure from the hand only, not an activated effect.
     local e2=Effect.CreateEffect(c)
     e2:SetType(EFFECT_TYPE_FIELD)
     e2:SetCode(EFFECT_SPSUMMON_PROC)
@@ -31,9 +31,6 @@ function s.initial_effect(c)
     e2:SetTarget(s.sptg)
     e2:SetOperation(s.spop)
     c:RegisterEffect(e2)
-    local e3=e2:Clone()
-    e3:SetRange(LOCATION_GRAVE)
-    c:RegisterEffect(e3)
     -- Opponent's face-up monsters become Level 0 while this card is face-up.
     local e4=Effect.CreateEffect(c)
     e4:SetType(EFFECT_TYPE_FIELD)
@@ -79,6 +76,7 @@ function s.spcostfilter(c,tp)
 end
 function s.spcon(e,c)
     if c==nil then return true end
+    if not c:IsLocation(LOCATION_HAND) then return false end
     local tp=c:GetControler()
     return Duel.IsExistingMatchingCard(s.spcostfilter,tp,LOCATION_MZONE,0,1,nil,tp)
 end
