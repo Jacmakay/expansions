@@ -1,9 +1,8 @@
 -- OuTerverSe Origin O.T.E.S.
 local s,id=GetID()
--- Set these values from the OuTerverSe CDB before use. No guessed card IDs.
-local ORIGINAL=0
-local SETCODE=0
-local EXTRA_MEMBERS={id} -- add other archetype card IDs if no setcode is assigned
+-- Canonical OuTerverSe name ID used by Project Ignis Rush Duel scripts.
+local ORIGINAL=160022200
+s.listed_names={ORIGINAL}
 function s.initial_effect(c)
  local e1=Effect.CreateEffect(c)
  e1:SetType(EFFECT_TYPE_FIELD)
@@ -12,15 +11,13 @@ function s.initial_effect(c)
  e1:SetRange(LOCATION_HAND)
  e1:SetCondition(s.spcon)
  c:RegisterEffect(e1)
- if ORIGINAL~=0 then
-  local e2=Effect.CreateEffect(c)
-  e2:SetType(EFFECT_TYPE_SINGLE)
-  e2:SetCode(EFFECT_CHANGE_CODE)
-  e2:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
-  e2:SetRange(LOCATION_GRAVE)
-  e2:SetValue(ORIGINAL)
-  c:RegisterEffect(e2)
- end
+ local e2=Effect.CreateEffect(c)
+ e2:SetType(EFFECT_TYPE_SINGLE)
+ e2:SetCode(EFFECT_CHANGE_CODE)
+ e2:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+ e2:SetRange(LOCATION_GRAVE)
+ e2:SetValue(ORIGINAL)
+ c:RegisterEffect(e2)
  local e=Effect.CreateEffect(c)
  e:SetCategory(CATEGORY_SPECIAL_SUMMON)
  e:SetType(EFFECT_TYPE_IGNITION)
@@ -32,7 +29,7 @@ function s.initial_effect(c)
  c:RegisterEffect(e)
 end
 function s.original(c)
- return ORIGINAL~=0 and c:IsCode(ORIGINAL)
+ return c:IsCode(ORIGINAL)
 end
 function s.spcon(e,c)
  if c==nil then return true end
@@ -40,10 +37,10 @@ function s.spcon(e,c)
  return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(s.original,tp,LOCATION_GRAVE,0,1,nil)
 end
 function s.member(c)
- return c:IsMonster() and ((SETCODE~=0 and c:IsSetCard(SETCODE)) or s.original(c) or c:IsCode(table.unpack(EXTRA_MEMBERS)))
+ return c:IsMonster() and c:IsCode(ORIGINAL)
 end
 function s.recycle(c)
- return s.member(c) and c:IsAbleToDeckAsCost()
+ return s.member(c) and c:IsAbleToDeckOrExtraAsCost()
 end
 function s.valid(g)
  if #g~=2 then return false end
@@ -61,12 +58,12 @@ function s.spfilter(c,e,tp)
  return s.member(c) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
- if chk==0 then return true end
+ if chk==0 then return e:GetHandler():CanChangeIntoTypeRush(RACE_GALAXY) end
  Duel.SetPossibleOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_GRAVE)
 end
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
  local c=e:GetHandler()
- if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
+ if not c:IsRelateToEffect(e) or not c:IsFaceup() or not c:CanChangeIntoTypeRush(RACE_GALAXY) then return end
  local e1=Effect.CreateEffect(c)
  e1:SetType(EFFECT_TYPE_SINGLE)
  e1:SetCode(EFFECT_CHANGE_RACE)
