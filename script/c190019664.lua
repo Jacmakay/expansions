@@ -1,6 +1,6 @@
 local s,id=GetID()
 local VOID_REQUIEM=160010025
-local VOIUZEM=190019663
+local VOIUZEM=190019525
 function s.initial_effect(c)
  c:EnableReviveLimit()
  Fusion.AddProcMix(c,true,true,VOID_REQUIEM,VOID_REQUIEM,VOIUZEM)

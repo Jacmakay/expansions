@@ -11,7 +11,10 @@ function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
  Duel.SendtoDeck(Duel.SelectMatchingCard(tp,s.cf,tp,LOCATION_GRAVE,0,3,3,nil),nil,SEQ_DECKSHUFFLE,REASON_COST)
 end
 function s.lm(c) return c:IsRace(RACE_MACHINE) and c:IsAttribute(ATTRIBUTE_LIGHT) end
-function s.dg(c) return c:IsRace(RACE_GALAXY) and c:IsAttribute(ATTRIBUTE_DARK) end
+function s.dg(c,fc,st,tp)
+ if fc then return c:IsRace(RACE_GALAXY,fc,st,tp) and c:IsAttribute(ATTRIBUTE_DARK,fc,st,tp) end
+ return c:IsRace(RACE_GALAXY) and c:IsAttribute(ATTRIBUTE_DARK)
+end
 function s.tg(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return Duel.GetFieldGroupCount(tp,LOCATION_DECK,0)>=3 end end
 function s.op(e,tp)
  local c=e:GetHandler() Duel.DiscardDeck(tp,3,REASON_EFFECT)
