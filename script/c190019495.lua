@@ -9,10 +9,14 @@ function s.initial_effect(c)
     -- Permit genuine Level 0 rather than the core's usual minimum of 1.
     local e0=Effect.CreateEffect(c)
     e0:SetType(EFFECT_TYPE_SINGLE)
-    e0:SetProperty(EFFECT_FLAG_SINGLE_RANGE|EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE)
+    e0:SetProperty(EFFECT_FLAG_SINGLE_RANGE|EFFECT_FLAG_CANNOT_DISABLE|EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_SET_AVAILABLE)
     e0:SetCode(EFFECT_ALLOW_NEGATIVE)
-    e0:SetRange(LOCATION_MZONE)
+    e0:SetRange(LOCATION_DECK|LOCATION_HAND|LOCATION_MZONE|LOCATION_GRAVE|LOCATION_REMOVED)
     c:RegisterEffect(e0)
+    local e0lv=e0:Clone()
+    e0lv:SetCode(EFFECT_CHANGE_LEVEL_FINAL)
+    e0lv:SetValue(0)
+    c:RegisterEffect(e0lv)
     -- Name becomes Dawn - The Fallen Destruction on field or in GY.
     local e1=Effect.CreateEffect(c)
     e1:SetType(EFFECT_TYPE_SINGLE)
@@ -21,7 +25,7 @@ function s.initial_effect(c)
     e1:SetRange(LOCATION_MZONE|LOCATION_GRAVE)
     e1:SetValue(DAWN)
     c:RegisterEffect(e1)
-    -- Special Summon procedure from the hand only, not an activated effect.
+    -- Special Summon procedure from the hand, not an activated effect.
     local e2=Effect.CreateEffect(c)
     e2:SetType(EFFECT_TYPE_FIELD)
     e2:SetCode(EFFECT_SPSUMMON_PROC)
@@ -107,7 +111,10 @@ function s.haslevel(c,...)
     return false
 end
 function s.costfilter(c)
-    return s.haslevel(c,1,9,11) and c:IsAbleToDeckAsCost()
+    return s.haslevel(c,0,1,9,11)
+        and (c:IsAbleToDeckAsCost()
+            or (c:IsType(TYPE_FUSION|TYPE_RITUAL)
+                and c.IsAbleToExtraAsCost and c:IsAbleToExtraAsCost()))
 end
 function s.revivefilter(c,e,tp)
     return s.haslevel(c,0,1,9,11) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP)

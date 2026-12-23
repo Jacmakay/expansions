@@ -1,8 +1,7 @@
 -- Arcane Zero Ritual Summon
 local s,id=GetID()
--- FIX: explicit Graveyard materials must not pass the core ordinary
--- Ritual Material check, which requires EFFECT_EXTRA_RITUAL_MATERIAL in GY.
--- The spell itself supplies that permission, as with Ritual.CreateProc extrafil.
+-- The custom selection uses the same material/zone checks as the standard
+-- Ritual procedure, with a projected discard to support hand-to-GY costs.
 function s.initial_effect(c)
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_ACTIVATE)
@@ -13,11 +12,11 @@ function s.initial_effect(c)
  e:SetOperation(s.operation)
  c:RegisterEffect(e)
 end
-function s.galaxy(c)
- return c:IsMonster() and c:IsRace(RACE_GALAXY) and not c:IsType(TYPE_XYZ|TYPE_LINK)
+function s.allowedrace(c)
+ return c:IsMonster() and c:IsRace(RACE_GALAXY|RACE_DRAGON) and not c:IsType(TYPE_XYZ|TYPE_LINK)
 end
 function s.matfilter(c,e)
- return s.galaxy(c) and (c:IsAbleToDeck() or c:IsAbleToExtra())
+ return s.allowedrace(c) and (c:IsAbleToDeck() or (c.IsAbleToExtra and c:IsAbleToExtra()))
   and (not c:IsLocation(LOCATION_MZONE) or not c:IsImmuneToEffect(e))
 end
 function s.pool(e,tp)
@@ -30,11 +29,9 @@ function s.level(c)
  return lv==0 and 6 or lv
 end
 function s.forritual(c,rc,tp)
- if c==rc then return false end
- -- The spell explicitly permits GY materials. The core's ordinary check
- -- rejects GY monsters without their own extra-ritual-material permission.
- -- The GY pool has already checked race, recycling, and Necrovalley.
- if not c:IsLocation(LOCATION_GRAVE) and not c:IsCanBeRitualMaterial(rc,tp) then return false end
+ -- The spell explicitly permits GY materials; the standard ritual-material
+ -- eligibility check can reject cards outside the normal hand/field pool.
+ if c:IsLocation(LOCATION_MZONE|LOCATION_HAND) and not c:IsCanBeRitualMaterial(rc) then return false end
  if rc.mat_filter and not rc.mat_filter(c,tp) then return false end
  return true
 end
@@ -45,11 +42,12 @@ function s.check(rc,tp)
   if total<need then return false end
   -- Do not use more monsters than are needed for this Ritual Summon.
   for tc in g:Iter() do if total-s.level(tc)>=need then return false,true end end
-  return Duel.GetLocationCountFromEx(tp,tp,g,rc)>0
+  local fieldmat=g:Filter(Card.IsLocation,nil,LOCATION_MZONE)
+  return Duel.GetLocationCountFromEx(tp,tp,fieldmat,rc)>0
  end
 end
 function s.ritfilter(rc,e,tp,mg)
- if not (rc:IsOriginalType(TYPE_RITUAL) and rc:IsMonster() and rc:IsRace(RACE_GALAXY)
+ if not (rc:IsOriginalType(TYPE_RITUAL) and rc:IsMonster() and rc:IsRace(RACE_GALAXY|RACE_DRAGON)
   and rc:IsCanBeSpecialSummoned(e,SUMMON_TYPE_RITUAL,tp,false,true,POS_FACEUP)) then return false end
  local g=mg:Filter(s.forritual,nil,rc,tp)
  return aux.SelectUnselectGroup(g,e,tp,1,math.max(1,rc:GetLevel()),s.check(rc,tp),0)
