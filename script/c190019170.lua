@@ -29,22 +29,31 @@ end
 
 -- Does this face-up monster match at least one of the Fusion Monster's
 -- material slots? (It will replace the ENTIRE requirement once chosen.)
-function s.matches_material(fc,mat)
-    -- RD.AddFusionProcedure stores specifically named materials here.
+-- Read Fusion procedure metadata dynamically; no card-specific ID map.
+local function match_slot(slot,mat,fc,e,tp)
+    if type(slot)=="number" then
+        return slot>0 and mat:IsCode(slot)
+    elseif type(slot)=="function" then
+        -- Generic predicates vary by Fusion library. Fail closed on errors.
+        local ok,result=pcall(slot,mat,fc,SUMMON_TYPE_FUSION,tp,false)
+        return ok and result==true
+    end
+    return false
+end
+function s.matches_material(fc,mat,e,tp)
     local named=fc.material
     if type(named)=="table" then
-        for code,listed in pairs(named) do
-            if listed and type(code)=="number" and mat:IsFusionCode(code) then
+        for key,value in pairs(named) do
+            if match_slot(value,mat,fc,e,tp) then return true end
+            if type(key)=="number" and value==true and mat:IsCode(key) then
                 return true
             end
         end
     end
-
-    -- Generic requirements cannot reliably be recovered from the
-    -- Fusion procedure; compatible custom Fusions expose a predicate.
     local fn=fc.perfect_ryu_force_filter
     if type(fn)=="function" then
-        return fn(mat,fc)==true
+        local ok,result=pcall(fn,mat,fc,e,tp)
+        if ok and result==true then return true end
     end
     return false
 end
@@ -54,7 +63,7 @@ end
 function s.fusion_filter(fc,e,tp,mat)
     return fc:IsType(TYPE_FUSION)
         and mat:IsCanBeFusionMaterial(fc,SUMMON_TYPE_FUSION)
-        and s.matches_material(fc,mat)
+        and s.matches_material(fc,mat,e,tp)
         and Duel.GetLocationCountFromEx(tp,tp,mat,fc)>0
         and fc:IsCanBeSpecialSummoned(
             e,SUMMON_TYPE_FUSION,tp,false,false,POS_FACEUP)
