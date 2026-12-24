@@ -1,11 +1,11 @@
 -- I'll Surpass Your Pathetic Bankai | 190019468
 -- Rush Duel Ritual Spell
 -- Ritual Summons "Harbinger of Frost Yuki-Onna - Eternal Winter Release"
--- (190019270, Level 12) from the Extra Deck.
+-- (190019469, Level 12) from the Extra Deck.
 -- Materials: monsters in your hand / field, total Levels >= 12,
 -- without unnecessary extra materials. SEND to GY (not Tribute).
 local s,id=GetID()
-local ETERNAL_WINTER_RELEASE=190019270
+local ETERNAL_WINTER_RELEASE=190019469
 s.listed_names={ETERNAL_WINTER_RELEASE}
 function s.initial_effect(c)
     -- Matches the existing "Will of Terminus" Rush Ritual Spell convention.
