@@ -1,0 +1,26 @@
+local s,id=GetID()
+function s.initial_effect(c)
+ local e=Effect.CreateEffect(c)
+ e:SetDescription(aux.Stringid(id,0))
+ e:SetCategory(CATEGORY_DRAW+CATEGORY_RECOVER)
+ e:SetType(EFFECT_TYPE_ACTIVATE)
+ e:SetCode(EVENT_FREE_CHAIN)
+ e:SetCountLimit(1,id)
+ e:SetTarget(s.tg)
+ e:SetOperation(s.op)
+ c:RegisterEffect(e)
+end
+function s.tg(e,tp,eg,ep,ev,re,r,rp,chk)
+ if chk==0 then return Duel.IsPlayerCanDraw(tp,1) end
+end
+function s.op(e,tp,eg,ep,ev,re,r,rp)
+Duel.Draw(tp,1,REASON_EFFECT)
+ Duel.Recover(tp,1000,REASON_EFFECT)
+ local e1=Effect.CreateEffect(e:GetHandler())
+ e1:SetType(EFFECT_TYPE_FIELD)
+ e1:SetCode(EFFECT_CANNOT_ATTACK_ANNOUNCE)
+ e1:SetTargetRange(LOCATION_MZONE,0)
+ e1:SetCondition(function() return Duel.GetActivityCount(tp,ACTIVITY_ATTACK)>=1 end)
+ e1:SetReset(RESET_PHASE+PHASE_END)
+ Duel.RegisterEffect(e1,tp)
+end
