@@ -72,6 +72,12 @@ function s.op(e,tp)
     lim:SetValue(function(_,target) return target==c end)
     lim:SetReset(RESET_EVENT|RESETS_STANDARD)
     tc:RegisterEffect(lim)
+    local us=Effect.CreateEffect(tc)
+    us:SetType(EFFECT_TYPE_SINGLE)
+    us:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+    us:SetCode(EFFECT_UNION_STATUS)
+    us:SetReset(RESET_EVENT|RESETS_STANDARD)
+    tc:RegisterEffect(us)
    end
   end
   Duel.EquipComplete()
