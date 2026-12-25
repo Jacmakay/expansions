@@ -65,6 +65,11 @@ function s.op(e,tp)
   local sg=unions:Select(tp,1,n,nil)
   for tc in aux.Next(sg) do
    if Duel.Equip(tp,tc,c,true,true) then
+    -- Reuse the equipped Rush Union's native equip-effect initializer.
+    local mt=tc:GetMetatable()
+    if mt and type(mt.eqeffect)=="function" then
+     mt.eqeffect(tc,c)
+    end
     local lim=Effect.CreateEffect(c)
     lim:SetType(EFFECT_TYPE_SINGLE)
     lim:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
