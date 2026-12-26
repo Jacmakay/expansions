@@ -1,10 +1,10 @@
 -- Renthoske The Dual Authority God
 -- Creation Pack 3 Over Tempest | 190019321
--- Draft EDOPro Rush Duel script. See README and manifest.
+-- Declare both named materials so name-copy effects can see either one.
 local s,id=GetID()
 local REF_HECA=160317007 -- @RESOLVE:HECA
 local REF_REQUIEM=160010025 -- @RESOLVE:REQUIEM
-local REF_REQUIEM_ALT=160453005 -- screenshot-confirmed alternate artwork
+-- Requiem prints 160453005 and 160431006 share the original code.
 
 local M=LOCATION_MZONE
 local G=LOCATION_GRAVE
@@ -151,8 +151,8 @@ end
 
 
 function s.initial_effect(c)
- fusion(c,true,190019320,function(tc) return tc:IsCode(REF_REQUIEM,REF_REQUIEM_ALT) end)
- s.listed_names={190019320,REF_REQUIEM,REF_REQUIEM_ALT}
+ fusion(c,true,190019320,REF_REQUIEM)
+ s.listed_names={190019320,REF_REQUIEM}
  register(c,"monster",mill(3),function(e,tp) return cansp(e,tp,code(REF_HECA,190019323)) end,function(e,tp)
  if revive(e,tp,code(REF_HECA,190019323),false) then
   local g=Duel.GetMatchingGroup(function(tc) return tc:IsFaceup() and tc:IsCanChangePosition() end,tp,0,M,nil)

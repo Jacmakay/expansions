@@ -29,7 +29,8 @@ function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
  if chk==0 then return Duel.IsExistingMatchingCard(Card.IsAbleToGraveAsCost,tp,LOCATION_HAND|LOCATION_ONFIELD,0,1,e:GetHandler()) and Duel.IsExistingMatchingCard(s.named,tp,LOCATION_EXTRA,0,1,nil) end
  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOGRAVE)
  local g=Duel.SelectMatchingCard(tp,Card.IsAbleToGraveAsCost,tp,LOCATION_HAND|LOCATION_ONFIELD,0,1,2,e:GetHandler())
- e:SetLabel(Duel.SendtoGrave(g,REASON_COST))
+ local paid=Duel.SendtoGrave(g,REASON_COST)
+ e:SetLabel(paid)
 end
 function s.op(e,tp)
  local c=e:GetHandler()
@@ -52,7 +53,12 @@ function s.op(e,tp)
  a:SetType(EFFECT_TYPE_SINGLE) a:SetCode(EFFECT_CHANGE_CODE) a:SetValue(code)
  a:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END) c:RegisterEffect(a)
  if e:GetLabel()~=2 then return end
- local mg=Duel.GetFusionMaterial(tp)
+ -- Check the updated name before choosing the revealed Fusion's materials.
+ Duel.AdjustInstantly(c)
+ local mg=Duel.GetMatchingGroup(function(tc)
+  return tc:IsMonster() and (tc:IsLocation(LOCATION_HAND) or tc:IsFaceup())
+   and tc:IsCanBeFusionMaterial(fc,SUMMON_TYPE_FUSION) and tc:IsAbleToGrave()
+ end,tp,LOCATION_HAND|LOCATION_MZONE,0,nil)
  if not fc:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false,POS_FACEUP) or not fc:CheckFusionMaterial(mg,nil,tp) then return end
  if not Duel.SelectYesNo(tp,aux.Stringid(id,0)) then return end
  local sg=Duel.SelectFusionMaterial(tp,fc,mg,nil,tp)
