@@ -102,17 +102,22 @@ function s.applyprotection(c)
     e2:SetReset(reset)
     c:RegisterEffect(e2)
 
+    -- Prevent only effect-driven returns. A blanket CANNOT_TO_DECK
+    -- also fails IsAbleToDeckAsCost during Contact Fusion selection.
     local e3=Effect.CreateEffect(c)
-    e3:SetType(EFFECT_TYPE_SINGLE)
-    e3:SetCode(EFFECT_CANNOT_TO_HAND)
-    e3:SetValue(1)
+    e3:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_CONTINUOUS)
+    e3:SetCode(EFFECT_SEND_REPLACE)
+    e3:SetTarget(s.preventreturn)
     e3:SetReset(reset)
     c:RegisterEffect(e3)
+end
 
-    local e4=Effect.CreateEffect(c)
-    e4:SetType(EFFECT_TYPE_SINGLE)
-    e4:SetCode(EFFECT_CANNOT_TO_DECK)
-    e4:SetValue(1)
-    e4:SetReset(reset)
-    c:RegisterEffect(e4)
+function s.preventreturn(e,tp,eg,ep,ev,re,r,rp,chk)
+    local c=e:GetHandler()
+    if chk==0 then
+        return c:IsFaceup() and c:IsLocation(LOCATION_MZONE)
+            and c:IsReason(REASON_EFFECT) and not c:IsReason(REASON_COST)
+            and (c:GetDestination() & (LOCATION_HAND|LOCATION_DECK))~=0
+    end
+    return true
 end
