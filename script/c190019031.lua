@@ -1,61 +1,47 @@
---Magiclad Limilth
+-- Magiclad Limilth | Creation Pack 01
 local s,id=GetID()
-
 function s.initial_effect(c)
-	--Tribute Summon with 1 Wyrm monster
-	local e0=Effect.CreateEffect(c)
-	e0:SetType(EFFECT_TYPE_SINGLE)
-	e0:SetCode(EFFECT_SUMMON_PROC)
-	e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
-	e0:SetCondition(s.otcon)
-	e0:SetOperation(s.otop)
-	e0:SetValue(SUMMON_TYPE_TRIBUTE)
-	c:RegisterEffect(e0)
+    -- Alternate Tribute Summon only. Keep the regular summon and Set rules.
+    aux.AddNormalSummonProcedure(c,true,true,1,1,SUMMON_TYPE_TRIBUTE,nil,s.wyrm)
 
-	--[REQUIREMENT]
-	--During your Main Phase that you Normal or Special Summoned this card.
-	--[EFFECT] Fusion Summon 1 Wyrm Fusion Monster using monsters
-	--from your hand or field as material.
-	local e1=Effect.CreateEffect(c)
-	e1:SetDescription(aux.Stringid(id,0))
-	e1:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)
-	e1:SetType(EFFECT_TYPE_IGNITION)
-	e1:SetRange(LOCATION_MZONE)
-	e1:SetCondition(s.fuscon)
-	e1:SetTarget(Fusion.SummonEffTG({
-		fusfilter=s.fusfilter
-	}))
-	e1:SetOperation(Fusion.SummonEffOP({
-		fusfilter=s.fusfilter
-	}))
-	c:RegisterEffect(e1)
+    -- Remember the successful summon only for this Main Phase.
+    local a=Effect.CreateEffect(c)
+    a:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_CONTINUOUS)
+    a:SetCode(EVENT_SUMMON_SUCCESS)
+    a:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+    a:SetOperation(s.mark)
+    c:RegisterEffect(a)
+    local b=a:Clone()
+    b:SetCode(EVENT_SPSUMMON_SUCCESS)
+    c:RegisterEffect(b)
+
+    local e=Effect.CreateEffect(c)
+    e:SetDescription(aux.Stringid(id,0))
+    e:SetCategory(CATEGORY_SPECIAL_SUMMON|CATEGORY_FUSION_SUMMON)
+    e:SetType(EFFECT_TYPE_IGNITION)
+    e:SetRange(LOCATION_MZONE)
+    e:SetCountLimit(1)
+    e:SetCondition(s.ready)
+    -- The location of the Fusion Monster defaults to the Extra Deck.
+    e:SetTarget(Fusion.SummonEffTG(s.fusion,s.materialfilter))
+    e:SetOperation(Fusion.SummonEffOP(s.fusion,s.materialfilter))
+    c:RegisterEffect(e)
 end
-
-function s.relfilter(c)
-	return c:IsRace(RACE_WYRM) and c:IsReleasable()
+function s.wyrm(c)
+    return c:IsRace(RACE_WYRM)
 end
-
-function s.otcon(e,c,minc)
-	if c==nil then return true end
-	local tp=c:GetControler()
-	return minc<=1
-		and Duel.GetLocationCount(tp,LOCATION_MZONE)>-1
-		and Duel.CheckReleaseGroup(tp,s.relfilter,1,false,1,true,c,tp,nil,false,nil)
+function s.mark(e,tp)
+    local c=e:GetHandler()
+    if Duel.GetTurnPlayer()~=tp or not Duel.IsMainPhase() or not c:IsFaceup() then return end
+    c:RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD|RESET_PHASE|Duel.GetCurrentPhase(),0,1)
 end
-
-function s.otop(e,tp,eg,ep,ev,re,r,rp,c)
-	local g=Duel.SelectReleaseGroup(tp,s.relfilter,1,1,false,true,true,c,tp,nil,false,nil)
-	c:SetMaterial(g)
-	Duel.Release(g,REASON_SUMMON+REASON_MATERIAL)
+function s.ready(e,tp)
+    return Duel.GetTurnPlayer()==tp and Duel.IsMainPhase() and e:GetHandler():GetFlagEffect(id)>0
 end
-
-function s.fuscon(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	return Duel.IsMainPhase()
-		and (c:IsStatus(STATUS_SUMMON_TURN)
-			or c:IsStatus(STATUS_SPSUMMON_TURN))
+function s.fusion(c)
+    return c:IsType(TYPE_FUSION) and c:IsRace(RACE_WYRM)
 end
-
-function s.fusfilter(c)
-	return c:IsRace(RACE_WYRM) and c:IsType(TYPE_FUSION)
+function s.materialfilter(c)
+    return c:IsMonster() and c:IsAbleToGrave()
+        and (c:IsLocation(LOCATION_HAND) or (c:IsLocation(LOCATION_MZONE) and c:IsFaceup()))
 end
