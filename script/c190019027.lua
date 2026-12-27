@@ -21,8 +21,8 @@ end
 function s.tgcon(e,tp,eg,ep,ev,re,r,rp)
     local c=e:GetHandler()
     -- A Ritual Summon completed this turn (not a later revival by Eris).
-    return c:IsSummonType(SUMMON_TYPE_RITUAL)
-        and c:IsStatus(STATUS_SUMMON_TURN)
+    return c:IsSummonPlayer(tp) and c:IsSummonType(SUMMON_TYPE_RITUAL)
+        and c:IsStatus(STATUS_SPSUMMON_TURN)
 end
 
 function s.tgtg(e,tp,eg,ep,ev,re,r,rp,chk)
