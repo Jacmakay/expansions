@@ -9,9 +9,9 @@ function s.initial_effect(c)
 	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
 	e1:SetType(EFFECT_TYPE_IGNITION)
 	e1:SetRange(LOCATION_MZONE)
+	e1:SetCountLimit(1,id)
 	e1:SetCondition(s.condition)
 	e1:SetCost(s.cost)
-	e1:SetTarget(s.target)
 	e1:SetOperation(s.operation)
 	c:RegisterEffect(e1)
 end
@@ -41,15 +41,7 @@ function s.cost(e, tp, eg, ep, ev, re, r, rp, chk)
 end
 
 function s.spfilter(c, e, tp)
-	return c:IsLevelBelow(4) and c:IsRace(RACE_GALAXY) and c:IsAttribute(ATTRIBUTE_DARK) and c:IsCanBeSpecialSummoned(e, 0, tp, false, false)
-end
-
-function s.target(e, tp, eg, ep, ev, re, r, rp, chk)
-	if chk == 0 then return true end
-	-- Safely call SetPossibleCategory only if the engine version supports it
-	if Duel.SetPossibleCategory then
-		Duel.SetPossibleCategory(e, CATEGORY_SPECIAL_SUMMON)
-	end
+	return c:IsType(TYPE_MONSTER) and c:IsLevelBelow(4) and c:IsRace(RACE_GALAXY) and c:IsAttribute(ATTRIBUTE_DARK) and c:IsCanBeSpecialSummoned(e, 0, tp, false, false)
 end
 
 function s.operation(e, tp, eg, ep, ev, re, r, rp)
