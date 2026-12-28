@@ -1,6 +1,18 @@
 -- I call thy name! ZARAIKEN!
 -- Custom Rush Duel | 190019169
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_INDESTRUCTABLE_BATTLE then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019169,slot))
+ return e
+end
 function s.initial_effect(c)
 
     local e=Effect.CreateEffect(c)
@@ -42,6 +54,6 @@ function s.op(e,tp,eg,ep,ev,re,r,rp)
     e1:SetType(EFFECT_TYPE_FIELD) e1:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
     e1:SetTargetRange(LOCATION_MZONE,0)
     e1:SetTarget(function(e,c) return c:IsFaceup() and c:IsMonster() and (c:GetLevel()==0 or c:IsLevel(1)) end)
-    e1:SetValue(1) e1:SetReset(reset,turns) Duel.RegisterEffect(e1,tp)
-    local e2=e1:Clone() e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e2:SetValue(function(e,re,rp) return rp~=tp end) Duel.RegisterEffect(e2,tp)
+    e1:SetValue(1) e1:SetReset(reset,turns) Duel.RegisterEffect(packProtectionHint(e1),tp)
+    local e2=e1:Clone() e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e2:SetValue(function(e,re,rp) return rp~=tp end) Duel.RegisterEffect(packProtectionHint(e2),tp)
 end

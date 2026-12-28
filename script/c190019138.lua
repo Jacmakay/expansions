@@ -1,9 +1,21 @@
 -- Observation Haki
 -- Custom Rush Duel card; ID 190019138
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_BATTLE then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019138,slot))
+ return e
+end
 function s.initial_effect(c)
     local e1=Effect.CreateEffect(c)
     e1:SetType(EFFECT_TYPE_ACTIVATE)
+    e1:SetDescription(aux.Stringid(id,9))
     e1:SetCode(EVENT_ATTACK_ANNOUNCE)
     e1:SetCondition(s.condition)
     e1:SetOperation(s.operation)
@@ -29,5 +41,5 @@ function s.operation(e,tp)
     e2:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
     e2:SetValue(1)
     e2:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)
-    tc:RegisterEffect(e2)
+    tc:RegisterEffect(packProtectionHint(e2))
 end

@@ -3,6 +3,17 @@
 -- Card ID: 190019106
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019106,slot))
+ return e
+end
 
 local SHINIGAMI_FROM_AFAR=190019100
 local ZANGETSU=190019101
@@ -138,7 +149,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
 					RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,
 					2
 				)
-				c:RegisterEffect(e2)
+				c:RegisterEffect(packProtectionHint(e2))
 			end
 		end
 	end

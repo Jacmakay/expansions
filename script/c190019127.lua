@@ -1,6 +1,17 @@
 -- Luffy - Gear Fifth: Sun God Nika
 -- Custom Rush Duel card; ID 190019127
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019127,slot))
+ return e
+end
 function s.initial_effect(c)
     c:EnableReviveLimit()
     local e0=Effect.CreateEffect(c)
@@ -13,6 +24,7 @@ function s.initial_effect(c)
     Fusion.AddProcMix(c,false,true,190019121,s.matfilter)
     local e1=Effect.CreateEffect(c)
     e1:SetType(EFFECT_TYPE_IGNITION)
+    e1:SetDescription(aux.Stringid(id,9))
     e1:SetRange(LOCATION_MZONE)
     e1:SetCountLimit(1)
     e1:SetCost(s.cost)
@@ -55,6 +67,6 @@ function s.operation(e,tp)
     e3:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e3:SetValue(s.indval)
     e3:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,2)
-    c:RegisterEffect(e3)
+    c:RegisterEffect(packProtectionHint(e3))
 end
 function s.indval(e,re,rp) return rp~=e:GetHandlerPlayer() end

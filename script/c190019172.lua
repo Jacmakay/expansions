@@ -21,6 +21,7 @@ function s.initial_effect(c)
     e1:SetCategory(CATEGORY_TOHAND|CATEGORY_DESTROY|CATEGORY_TOGRAVE
         |CATEGORY_SPECIAL_SUMMON|CATEGORY_ANNOUNCE)
     e1:SetType(EFFECT_TYPE_IGNITION)
+    e1:SetDescription(aux.Stringid(id,9))
     e1:SetRange(LOCATION_MZONE)
     -- Rush Duel: once per turn for this card, but the bounce/destroy
     -- remains usable on later turns after creation was used.

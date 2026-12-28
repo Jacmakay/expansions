@@ -1,6 +1,17 @@
 -- Yhwach — Blade of the Almighty
 -- Custom Rush Duel | 190019158
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_CANNOT_TO_DECK then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019158,slot))
+ return e
+end
 function s.initial_effect(c)
     c:EnableReviveLimit()
     Fusion.AddProcMix(c,false,true,190019155,190019214)
@@ -10,7 +21,7 @@ function s.initial_effect(c)
     ep:SetCondition(function(e) local n=Duel.GetCurrentChain(); return e:GetHandler():IsFaceup() and n>0 and Duel.GetChainInfo(n,CHAININFO_TRIGGERING_PLAYER)~=e:GetHandlerPlayer() end)
     -- Cannot-to-deck has no effect-source value; limit to opponent's resolving effect.
     ep:SetValue(aux.TRUE)
-    c:RegisterEffect(ep)
+    c:RegisterEffect(packProtectionHint(ep))
     local el=Effect.CreateEffect(c)
     el:SetType(EFFECT_TYPE_FIELD) el:SetCode(EFFECT_CANNOT_LOSE_LP)
     el:SetProperty(EFFECT_FLAG_PLAYER_TARGET) el:SetRange(LOCATION_MZONE)
@@ -49,7 +60,7 @@ function s.atk(c,owner,n,final,lasting)
     e:SetCode(final and EFFECT_SET_ATTACK_FINAL or EFFECT_UPDATE_ATTACK)
     e:SetValue(n)
     e:SetReset(RESET_EVENT|RESETS_STANDARD|(lasting and 0 or RESET_PHASE|PHASE_END))
-    c:RegisterEffect(e)
+    c:RegisterEffect(packProtectionHint(e))
 end
 function s.rf(c) return c:IsFaceup() and c:IsType(TYPE_FUSION|TYPE_RITUAL) and c:IsAbleToDeck() end
 function s.mf(c,e,tp) return c:IsLocation(LOCATION_GRAVE) and c:GetControler()==tp and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEUP_ATTACK) end

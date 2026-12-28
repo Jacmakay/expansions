@@ -1,6 +1,17 @@
 -- Dawn — Rebirth of Destruction Zero
 -- Custom Rush Duel | 190019163
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019163,slot))
+ return e
+end
 function s.initial_effect(c)
     -- Level 0 support: allow the original Level in every location.
     do
@@ -19,9 +30,10 @@ function s.initial_effect(c)
     ei:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
     ei:SetRange(LOCATION_MZONE)
     ei:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() and re and re:IsActiveType(TYPE_MONSTER) end)
-    c:RegisterEffect(ei)
+    c:RegisterEffect(packProtectionHint(ei))
     local e=Effect.CreateEffect(c)
     e:SetType(EFFECT_TYPE_IGNITION)
+    e:SetDescription(aux.Stringid(id,9))
     e:SetRange(LOCATION_MZONE)
     e:SetCountLimit(1)
     e:SetCategory(CATEGORY_ATKCHANGE|CATEGORY_SPECIAL_SUMMON)
@@ -43,7 +55,7 @@ function s.atk(c,owner,n,final,lasting)
     e:SetCode(final and EFFECT_SET_ATTACK_FINAL or EFFECT_UPDATE_ATTACK)
     e:SetValue(n)
     e:SetReset(RESET_EVENT|RESETS_STANDARD|(lasting and 0 or RESET_PHASE|PHASE_END))
-    c:RegisterEffect(e)
+    c:RegisterEffect(packProtectionHint(e))
 end
 function s.sf(c,e,tp) return (c:IsMonster() and c:GetLevel()==0) and c:IsCanBeSpecialSummoned(e,0,tp,false,false) end
 function s.revive(e,tp,loc,oploc,max)

@@ -3,6 +3,19 @@
 -- Written for Project Ignis / modern EDOPro Rush Duel (Extra Deck Rituals).
 -- Counter ID must match the Ritual Spell c190019174.lua.
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_INDESTRUCTABLE_BATTLE then slot=7
+ elseif code==EFFECT_IMMUNE_EFFECT then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019173,slot))
+ return e
+end
 local COUNTER_ADAPTATION=0x0B73
 
 function s.initial_effect(c)
@@ -18,7 +31,7 @@ function s.initial_effect(c)
     e1:SetRange(LOCATION_MZONE)
     e1:SetCode(EFFECT_IMMUNE_EFFECT)
     e1:SetValue(s.eximmval)
-    c:RegisterEffect(e1)
+    c:RegisterEffect(packProtectionHint(e1))
 
     -- Opponent's card effects cannot change its battle position.
     local e2=Effect.CreateEffect(c)
@@ -34,14 +47,14 @@ function s.initial_effect(c)
     e3:SetType(EFFECT_TYPE_SINGLE)
     e3:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
     e3:SetValue(s.batindval)
-    c:RegisterEffect(e3)
+    c:RegisterEffect(packProtectionHint(e3))
 
     -- Cannot be destroyed by the opponent's card effects.
     local e4=Effect.CreateEffect(c)
     e4:SetType(EFFECT_TYPE_SINGLE)
     e4:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e4:SetValue(function(e,re,rp) return rp==1-e:GetHandlerPlayer() end)
-    c:RegisterEffect(e4)
+    c:RegisterEffect(packProtectionHint(e4))
 
     -- 1 Adaptation Counter after each battle it survives.
     local e5=Effect.CreateEffect(c)
@@ -114,6 +127,7 @@ function s.initial_effect(c)
     local e12=Effect.CreateEffect(c)
     e12:SetCategory(CATEGORY_POSITION+CATEGORY_DESTROY)
     e12:SetType(EFFECT_TYPE_IGNITION)
+    e12:SetDescription(aux.Stringid(id,9))
     e12:SetRange(LOCATION_MZONE)
     e12:SetCountLimit(1)
     e12:SetCondition(s.fieldcon)

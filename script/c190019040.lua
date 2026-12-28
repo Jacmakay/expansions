@@ -1,5 +1,16 @@
 --Mad Rare Devouring Beast
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019040,slot))
+ return e
+end
 
 function s.initial_effect(c)
 	--Tribute Summon with 1 DARK monster
@@ -19,7 +30,7 @@ function s.initial_effect(c)
 	e1:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
 	e1:SetRange(LOCATION_MZONE)
 	e1:SetValue(1)
-	c:RegisterEffect(e1)
+	c:RegisterEffect(packProtectionHint(e1))
 
 	--Gains 200 ATK for each DARK monster in your GY
 	local e2=Effect.CreateEffect(c)

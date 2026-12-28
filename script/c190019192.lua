@@ -1,11 +1,23 @@
 -- U-T-S Santari - Harbinger of the Final Cosmos
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_CANNOT_TO_DECK then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019192,slot))
+ return e
+end
 function s.initial_effect(c)
  c:EnableReviveLimit()
  Fusion.AddProcMix(c,false,false,190019216,s.material)
  local e=Effect.CreateEffect(c)
  e:SetCategory(CATEGORY_SPECIAL_SUMMON|CATEGORY_DESTROY)
  e:SetType(EFFECT_TYPE_IGNITION)
+ e:SetDescription(aux.Stringid(id,9))
  e:SetRange(LOCATION_MZONE)
  e:SetCountLimit(1)
  e:SetCost(s.cost)
@@ -18,7 +30,7 @@ local e2=Effect.CreateEffect(c)
  e2:SetRange(LOCATION_MZONE)
  e2:SetCode(EFFECT_CANNOT_TO_DECK)
  e2:SetValue(function(e,tc,rp,r,re) return (r&REASON_EFFECT)~=0 and rp==1-e:GetHandlerPlayer() end)
- c:RegisterEffect(e2)
+ c:RegisterEffect(packProtectionHint(e2))
 end
 s.listed_names={190019216}
 
@@ -28,7 +40,7 @@ function s.apply(c,source,code,value)
  e:SetCode(code)
  e:SetValue(value)
  e:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)
- c:RegisterEffect(e)
+ c:RegisterEffect(packProtectionHint(e))
 end
 
 function s.material(c,fc,sub,mg,sg,contact,sumtype,tp)

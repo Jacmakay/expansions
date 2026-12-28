@@ -2,6 +2,17 @@
 --Dark Matter Linker
 --Scripted by YoshiDuels
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019001,slot))
+ return e
+end
 function s.initial_effect(c)
 	--fusion material
 	c:EnableReviveLimit()
@@ -14,7 +25,7 @@ function s.initial_effect(c)
 	e1:SetRange(LOCATION_MZONE)
 	e1:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
 	e1:SetValue(1)
-	c:RegisterEffect(e1)
+	c:RegisterEffect(packProtectionHint(e1))
 	--Can attack twice
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_SINGLE)

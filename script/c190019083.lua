@@ -3,6 +3,17 @@
 --Assumed Card ID: 190019083 (change the filename and database ID if different)
 --4 Level 9 monsters
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_CANNOT_TO_DECK then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019083,slot))
+ return e
+end
 
 function s.initial_effect(c)
     c:EnableReviveLimit()
@@ -66,5 +77,5 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e2:SetRange(LOCATION_MZONE)
     e2:SetCode(EFFECT_CANNOT_TO_DECK)
     e2:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,2)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
 end

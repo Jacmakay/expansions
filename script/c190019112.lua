@@ -2,6 +2,17 @@
 -- DARK / Warrior / Level 12 / Ritual / 4000 ATK / 3000 DEF
 -- No nonexistent "Blood Chains" card is referenced.
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019112,slot))
+ return e
+end
 function s.initial_effect(c)
     c:EnableReviveLimit()
     -- Continuous: cannot be destroyed by opponent's monster effects.
@@ -11,7 +22,7 @@ function s.initial_effect(c)
     e0:SetRange(LOCATION_MZONE)
     e0:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e0:SetValue(s.indval)
-    c:RegisterEffect(e0)
+    c:RegisterEffect(packProtectionHint(e0))
     -- Recycle two Warriors; destroy up to two face-up monsters, +500 each;
     -- if any was destroyed, attack twice this turn.
     local e1=Effect.CreateEffect(c)

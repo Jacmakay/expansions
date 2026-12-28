@@ -1,6 +1,18 @@
 -- Aizen — Transcendent Evolution
 -- Custom Rush Duel | 190019161
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_INDESTRUCTABLE_BATTLE then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019161,slot))
+ return e
+end
 function s.initial_effect(c)
     c:EnableReviveLimit()
     Fusion.AddProcMix(c,false,true,190019156,190019164)
@@ -10,12 +22,13 @@ function s.initial_effect(c)
     ei:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
     ei:SetRange(LOCATION_MZONE)
     ei:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end)
-    c:RegisterEffect(ei)
+    c:RegisterEffect(packProtectionHint(ei))
     local eb=Effect.CreateEffect(c)
     eb:SetType(EFFECT_TYPE_SINGLE) eb:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
-    eb:SetValue(function(e) return e:GetHandler():IsAttackPos() end) c:RegisterEffect(eb)
+    eb:SetValue(function(e) return e:GetHandler():IsAttackPos() end) c:RegisterEffect(packProtectionHint(eb))
     local e=Effect.CreateEffect(c)
     e:SetType(EFFECT_TYPE_IGNITION)
+    e:SetDescription(aux.Stringid(id,9))
     e:SetRange(LOCATION_MZONE)
     e:SetCountLimit(1)
     e:SetCategory(CATEGORY_CONTROL|CATEGORY_ATKCHANGE)
@@ -37,7 +50,7 @@ function s.atk(c,owner,n,final,lasting)
     e:SetCode(final and EFFECT_SET_ATTACK_FINAL or EFFECT_UPDATE_ATTACK)
     e:SetValue(n)
     e:SetReset(RESET_EVENT|RESETS_STANDARD|(lasting and 0 or RESET_PHASE|PHASE_END))
-    c:RegisterEffect(e)
+    c:RegisterEffect(packProtectionHint(e))
 end
 function s.tf(c) return c:IsFaceup() and c:IsControlerCanBeChanged() end
 function s.tg(e,tp,eg,ep,ev,re,r,rp,chk)

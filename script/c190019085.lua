@@ -7,6 +7,7 @@ function s.initial_effect(c)
     local e1=Effect.CreateEffect(c)
     e1:SetCategory(CATEGORY_DRAW|CATEGORY_SPECIAL_SUMMON)
     e1:SetType(EFFECT_TYPE_ACTIVATE)
+    e1:SetDescription(aux.Stringid(id,9))
     e1:SetCode(EVENT_FREE_CHAIN)
     -- Only 1 "Gloria Foreva" can be activated per turn.
     e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)

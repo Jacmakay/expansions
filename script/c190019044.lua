@@ -1,6 +1,17 @@
 --Mad Rare Harbinger Gramma
 --ID: 190019044
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019044,slot))
+ return e
+end
 
 function s.initial_effect(c)
 	--This card's name becomes "Mad Rare Gramma" while in the Graveyard.
@@ -41,7 +52,7 @@ function s.initial_effect(c)
 	e3:SetRange(LOCATION_MZONE)
 	e3:SetCondition(s.indcon)
 	e3:SetValue(1)
-	c:RegisterEffect(e3)
+	c:RegisterEffect(packProtectionHint(e3))
 end
 
 function s.costfilter(c)

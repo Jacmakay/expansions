@@ -2,6 +2,18 @@
 -- DARK / Warrior / Level 12 / Fusion / 4500 ATK / 3500 DEF
 -- Contact Fusion: True Shikai + Old Man Zangetsu + White Zangetsu.
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_INDESTRUCTABLE_COUNT then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019115,slot))
+ return e
+end
 local TRUE_SHIKAI=190019102
 local OLD_MAN=190019103
 local WHITE=190019104
@@ -16,7 +28,7 @@ function s.initial_effect(c)
     e0:SetRange(LOCATION_MZONE)
     e0:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e0:SetValue(s.indval)
-    c:RegisterEffect(e0)
+    c:RegisterEffect(packProtectionHint(e0))
     -- First time each turn that this monster would be destroyed by battle,
     -- it is not destroyed.
     local e1=Effect.CreateEffect(c)
@@ -24,7 +36,7 @@ function s.initial_effect(c)
     e1:SetCode(EFFECT_INDESTRUCTABLE_COUNT)
     e1:SetCountLimit(1)
     e1:SetValue(s.indct)
-    c:RegisterEffect(e1)
+    c:RegisterEffect(packProtectionHint(e1))
     -- Shuffle 2 Warrior monsters from GY; chain-bind up to 2 monsters;
     -- gain 500 ATK for each chosen monster and attack monsters up to 3 times.
     local e2=Effect.CreateEffect(c)

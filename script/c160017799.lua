@@ -1,6 +1,19 @@
 --Omega Transcend Dragon
 --Scripted by YoshiDuels (Modified)
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_HAND then slot=7
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(160017799,slot))
+ return e
+end
 function s.initial_effect(c)
 	c:EnableReviveLimit()
 	Fusion.AddProcMixRep(c,true,true,aux.FilterBoolFunctionEx(Card.IsType,TYPE_NORMAL),1,1,160018006,160018003)
@@ -25,10 +38,10 @@ function s.initial_effect(c)
 	e2:SetProperty(EFFECT_FLAG_SET_AVAILABLE)
 	e2:SetTarget(s.tg)
 	e2:SetValue(s.val)
-	c:RegisterEffect(e2)
+	c:RegisterEffect(packProtectionHint(e2))
 	local e3=e2:Clone()
 	e3:SetCode(EFFECT_CANNOT_TO_DECK)
-	c:RegisterEffect(e3)
+	c:RegisterEffect(packProtectionHint(e3))
 	--This card cannot be destroyed by card effects
 	local e4=Effect.CreateEffect(c)
 	e4:SetType(EFFECT_TYPE_SINGLE)
@@ -36,7 +49,7 @@ function s.initial_effect(c)
 	e4:SetRange(LOCATION_MZONE)
 	e4:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
 	e4:SetValue(1)
-	c:RegisterEffect(e4)
+	c:RegisterEffect(packProtectionHint(e4))
 end
 function s.contactfil(tp)
 	return Duel.GetMatchingGroup(aux.FaceupFilter(Card.IsAbleToDeckOrExtraAsCost),tp,LOCATION_ONFIELD,0,nil)

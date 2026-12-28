@@ -1,6 +1,17 @@
 -- Luffy - Gear Fourth: Tankman
 -- Custom Rush Duel card; ID 190019126
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_BATTLE then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019126,slot))
+ return e
+end
 function s.initial_effect(c)
 
     local e0=Effect.CreateEffect(c)
@@ -23,6 +34,7 @@ function s.initial_effect(c)
     local e2=Effect.CreateEffect(c)
     e2:SetCategory(CATEGORY_DEFCHANGE)
     e2:SetType(EFFECT_TYPE_IGNITION)
+    e2:SetDescription(aux.Stringid(id,9))
     e2:SetRange(LOCATION_MZONE)
     e2:SetCountLimit(1)
     e2:SetCost(s.deckcost(1))
@@ -105,5 +117,5 @@ function s.operation(e,tp)
     e2:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
     e2:SetValue(1)
     e2:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,2)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
 end

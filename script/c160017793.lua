@@ -1,10 +1,22 @@
 -- OuTerverSe Majestic Ritual (Rush Duel)
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(160017793,slot))
+ return e
+end
 function s.initial_effect(c)
     -- Activate
     local e1=Effect.CreateEffect(c)
     e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
     e1:SetType(EFFECT_TYPE_ACTIVATE)
+    e1:SetDescription(aux.Stringid(id,9))
     e1:SetCode(EVENT_FREE_CHAIN)
     e1:SetTarget(s.target)
     e1:SetOperation(s.operation)
@@ -69,7 +81,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
                     e1:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
                     e1:SetValue(aux.indoval)
                     e1:SetReset(RESET_EVENT+RESETS_STANDARD)
-                    tc:RegisterEffect(e1)
+                    tc:RegisterEffect(packProtectionHint(e1))
                     
                     -- Inflicts Piercing battle damage
                     local e2=Effect.CreateEffect(c)

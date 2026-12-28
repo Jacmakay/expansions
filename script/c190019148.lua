@@ -1,4 +1,15 @@
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019148,slot))
+ return e
+end
 local RITUAL_ID=190019152
 local EXTRA_ID=0
 function s.initial_effect(c)
@@ -30,5 +41,5 @@ function s.stage2(mat,e,tp,eg,ep,ev,re,r,rp,tc)
  ind:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  ind:SetValue(function(e,re,rp) return rp~=e:GetHandler():GetControler() and re:IsActiveType(TYPE_MONSTER) end)
  ind:SetReset(RESET_EVENT|RESETS_STANDARD)
- tc:RegisterEffect(ind)
+ tc:RegisterEffect(packProtectionHint(ind))
 end

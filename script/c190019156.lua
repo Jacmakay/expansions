@@ -1,6 +1,17 @@
 -- Aizen — Reformed Agent of Terminus
 -- Custom Rush Duel | 190019156
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019156,slot))
+ return e
+end
 function s.initial_effect(c)
     local ei=Effect.CreateEffect(c)
     ei:SetType(EFFECT_TYPE_SINGLE)
@@ -8,9 +19,10 @@ function s.initial_effect(c)
     ei:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
     ei:SetRange(LOCATION_MZONE)
     ei:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() and re and re:IsActiveType(TYPE_MONSTER) end)
-    c:RegisterEffect(ei)
+    c:RegisterEffect(packProtectionHint(ei))
     local e=Effect.CreateEffect(c)
     e:SetType(EFFECT_TYPE_IGNITION)
+    e:SetDescription(aux.Stringid(id,9))
     e:SetRange(LOCATION_MZONE)
     e:SetCountLimit(1)
     e:SetCategory(CATEGORY_CONTROL)
