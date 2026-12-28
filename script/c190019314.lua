@@ -1,6 +1,17 @@
 -- Lugh- The Greater Titan of All Dragonkind
 -- Creation Pack 3 Over Tempest / Rush Duel
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019314,slot))
+ return e
+end
 local HANDY,ALT,ORDER=160006013,160022000,160421024
 local ZIXA,TEMPEST=190019307,190019301
 local ULTIME,REVERSAL,CHAOS=190019201,190019208,190019209
@@ -21,7 +32,7 @@ local function single(c,code,value,range)
  e:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
  e:SetRange(range)
  e:SetValue(value)
- c:RegisterEffect(e)
+ c:RegisterEffect(packProtectionHint(e))
 end
 local ENDRESET=RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END
 local function temporary(c,code,value,reset,count)
@@ -30,7 +41,7 @@ local function temporary(c,code,value,reset,count)
  e:SetCode(code)
  e:SetValue(value)
  e:SetReset(reset or ENDRESET,count or 1)
- c:RegisterEffect(e)
+ c:RegisterEffect(packProtectionHint(e))
 end
 local function ready(c,e) return c:IsFaceup() and c:IsRelateToEffect(e) end
 local function face(c) return c:IsFaceup() end
@@ -81,7 +92,7 @@ local function ign(c,cost,hard,category)
  if cost then e:SetCost(cost) end
  e:SetTarget(s.tg)
  e:SetOperation(s.op)
- c:RegisterEffect(e)
+ c:RegisterEffect(packProtectionHint(e))
 end
 local function trap(c,events,cond,cost,category)
  for _,event in ipairs(events) do
@@ -93,7 +104,7 @@ local function trap(c,events,cond,cost,category)
   if cost then e:SetCost(cost) end
   e:SetTarget(s.tg)
   e:SetOperation(s.op)
-  c:RegisterEffect(e)
+  c:RegisterEffect(packProtectionHint(e))
  end
 end
 local function opponent_summon(e,tp,eg,ep,ev,re,r,rp)

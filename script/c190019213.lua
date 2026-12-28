@@ -10,6 +10,19 @@
 -- by card effects.
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_HAND then slot=7
+ elseif code==EFFECT_SEND_REPLACE then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019213,slot))
+ return e
+end
 
 function s.initial_effect(c)
     -- Can make 2 additional attacks, each against a monster (3 in total).
@@ -37,7 +50,7 @@ function s.initial_effect(c)
     e3:SetRange(LOCATION_MZONE)
     e3:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e3:SetValue(1)
-    c:RegisterEffect(e3)
+    c:RegisterEffect(packProtectionHint(e3))
 
     -- Cannot be returned from the field to the hand.
     local e4=Effect.CreateEffect(c)
@@ -45,7 +58,7 @@ function s.initial_effect(c)
     e4:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
     e4:SetRange(LOCATION_MZONE)
     e4:SetCode(EFFECT_CANNOT_TO_HAND)
-    c:RegisterEffect(e4)
+    c:RegisterEffect(packProtectionHint(e4))
 
     -- Cannot be returned to the Deck by card effects. Using a send
     -- replacement instead of EFFECT_CANNOT_TO_DECK preserves its ability
@@ -56,7 +69,7 @@ function s.initial_effect(c)
     e5:SetCode(EFFECT_SEND_REPLACE)
     e5:SetTarget(s.deckreptg)
     e5:SetValue(s.deckrepval)
-    c:RegisterEffect(e5)
+    c:RegisterEffect(packProtectionHint(e5))
 end
 
 -- Stop effect-based returns to the Deck, but not a Contact Fusion's

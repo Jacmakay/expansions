@@ -7,6 +7,18 @@
 -- [REQUIREMENT] None.
 -- [EFFECT] +1000 ATK until end of turn; can attack each opposing monster once.
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_INDESTRUCTABLE_BATTLE then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019421,slot))
+ return e
+end
 local CRIMSON_NOVA=190019416
 local INFINITY_SEED=190019412
 local INDIORA=190019415
@@ -18,12 +30,12 @@ function s.initial_effect(c)
     e1:SetType(EFFECT_TYPE_SINGLE)
     e1:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
     e1:SetValue(1)
-    c:RegisterEffect(e1)
+    c:RegisterEffect(packProtectionHint(e1))
     local e2=Effect.CreateEffect(c)
     e2:SetType(EFFECT_TYPE_SINGLE)
     e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e2:SetValue(function(e,re,rp) return rp==1-e:GetHandlerPlayer() end)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
     -- Disallow activation of opposing Traps during this monster's attack.
     local e3=Effect.CreateEffect(c)
     e3:SetType(EFFECT_TYPE_FIELD)
@@ -37,6 +49,7 @@ function s.initial_effect(c)
     local e4=Effect.CreateEffect(c)
     e4:SetCategory(CATEGORY_ATKCHANGE)
     e4:SetType(EFFECT_TYPE_IGNITION)
+    e4:SetDescription(aux.Stringid(id,9))
     e4:SetRange(LOCATION_MZONE)
     e4:SetCountLimit(1)
     e4:SetOperation(s.operation)

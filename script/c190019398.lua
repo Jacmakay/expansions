@@ -1,6 +1,18 @@
 --Dominus Emperor – Ascended Finality
 --Creation Pack 3 Over Tempest | Rush Duel
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019398,slot))
+ return e
+end
 local RULER=190019093
 local WOTA=190019095
 s.listed_names={RULER,WOTA}
@@ -15,11 +27,11 @@ function s.initial_effect(c)
     p:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
     p:SetRange(LOCATION_MZONE)
     p:SetValue(s.indval)
-    c:RegisterEffect(p)
+    c:RegisterEffect(packProtectionHint(p))
     local q=p:Clone()
     q:SetCode(EFFECT_CANNOT_TO_DECK)
     q:SetValue(s.retval)
-    c:RegisterEffect(q)
+    c:RegisterEffect(packProtectionHint(q))
     local e=Effect.CreateEffect(c)
     e:SetDescription(aux.Stringid(id,0))
     e:SetType(EFFECT_TYPE_IGNITION)

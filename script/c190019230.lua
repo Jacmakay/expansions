@@ -10,6 +10,17 @@
 -- gain 500 ATK/DEF and cannot be destroyed by card effects.
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019230,slot))
+ return e
+end
 
 function s.initial_effect(c)
     -- Special Summon this card from the hand in face-up Defense Position.
@@ -41,7 +52,7 @@ function s.initial_effect(c)
     local e4=e2:Clone()
     e4:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e4:SetValue(1)
-    c:RegisterEffect(e4)
+    c:RegisterEffect(packProtectionHint(e4))
 end
 
 -- Use the monsters' current ATK/DEF (not printed/base stats).

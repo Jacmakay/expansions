@@ -5,6 +5,17 @@
 
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019439,slot))
+ return e
+end
 function s.initial_effect(c)
  c:EnableReviveLimit()
  -- Fusion Materials: 2 Level 4 Warriors with 1500 (current) ATK.
@@ -17,7 +28,7 @@ function s.initial_effect(c)
  e1:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  e1:SetCondition(s.condition)
  e1:SetValue(1)
- c:RegisterEffect(e1)
+ c:RegisterEffect(packProtectionHint(e1))
  local e2=Effect.CreateEffect(c)
  e2:SetType(EFFECT_TYPE_FIELD)
  e2:SetCode(EFFECT_TO_GRAVE_REDIRECT)

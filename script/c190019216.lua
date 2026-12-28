@@ -2,6 +2,19 @@
 -- Custom EDOPro Rush Duel card
 -- ID: 190019216
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_HAND then slot=7
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019216,slot))
+ return e
+end
 
 function s.initial_effect(c)
     -- If you have a monster in your GY, you can Special Summon
@@ -21,6 +34,7 @@ function s.initial_effect(c)
     local e2=Effect.CreateEffect(c)
     e2:SetCategory(CATEGORY_TODECK|CATEGORY_SPECIAL_SUMMON|CATEGORY_ANNOUNCE)
     e2:SetType(EFFECT_TYPE_IGNITION)
+    e2:SetDescription(aux.Stringid(id,9))
     e2:SetRange(LOCATION_MZONE)
     e2:SetCountLimit(1)
     e2:SetCost(s.cost)
@@ -111,7 +125,7 @@ function s.grantprotection(c)
     e1:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e1:SetValue(1)
     e1:SetReset(reset)
-    c:RegisterEffect(e1)
+    c:RegisterEffect(packProtectionHint(e1))
 
     -- Cannot be returned to the hand by card effects.
     local e2=Effect.CreateEffect(c)
@@ -119,7 +133,7 @@ function s.grantprotection(c)
     e2:SetCode(EFFECT_CANNOT_TO_HAND)
     e2:SetValue(1)
     e2:SetReset(reset)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
 
     -- Cannot be returned to the Deck by card effects.
     local e3=Effect.CreateEffect(c)
@@ -127,5 +141,5 @@ function s.grantprotection(c)
     e3:SetCode(EFFECT_CANNOT_TO_DECK)
     e3:SetValue(1)
     e3:SetReset(reset)
-    c:RegisterEffect(e3)
+    c:RegisterEffect(packProtectionHint(e3))
 end

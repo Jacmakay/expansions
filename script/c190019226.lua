@@ -4,6 +4,19 @@
 -- of any card destroyed by this monster. All copies of that card name
 -- are prevented from activating cards or activated effects for the Duel.
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_HAND then slot=7
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019226,slot))
+ return e
+end
 
 function s.initial_effect(c)
     -- [REQUIREMENT] Pay half your LP.
@@ -91,21 +104,21 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e5:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e5:SetValue(1)
     e5:SetReset(reset,2)
-    c:RegisterEffect(e5)
+    c:RegisterEffect(packProtectionHint(e5))
 
     local e6=Effect.CreateEffect(c)
     e6:SetType(EFFECT_TYPE_SINGLE)
     e6:SetCode(EFFECT_CANNOT_TO_HAND)
     e6:SetValue(1)
     e6:SetReset(reset,2)
-    c:RegisterEffect(e6)
+    c:RegisterEffect(packProtectionHint(e6))
 
     local e7=Effect.CreateEffect(c)
     e7:SetType(EFFECT_TYPE_SINGLE)
     e7:SetCode(EFFECT_CANNOT_TO_DECK)
     e7:SetValue(1)
     e7:SetReset(reset,2)
-    c:RegisterEffect(e7)
+    c:RegisterEffect(packProtectionHint(e7))
 end
 
 -- Register a Duel-long ban for a destroyed card's original name/ID.

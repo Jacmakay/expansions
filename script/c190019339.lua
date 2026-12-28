@@ -1,6 +1,17 @@
 -- Bankai, Ryu Force, Domain Expansion?! I Can do it all!
 -- Creation Pack 3 Over Tempest | custom Rush Duel
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019339,slot))
+ return e
+end
 
 -- Deck/Extra Deck compatibility: effect and cost checks are separate.
 local function able_to_deck_or_extra(c)
@@ -16,17 +27,17 @@ end
 local function add(c,code,value,range)
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_SINGLE) e:SetCode(code) e:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
- e:SetRange(range or LOCATION_MZONE) e:SetValue(value) c:RegisterEffect(e) return e
+ e:SetRange(range or LOCATION_MZONE) e:SetValue(value) c:RegisterEffect(packProtectionHint(e)) return e
 end
 local function field(c,code,value,tr1,tr2,target)
  local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(code)
  e:SetRange(LOCATION_MZONE) e:SetTargetRange(tr1,tr2)
  if target then e:SetTarget(target) end
- e:SetValue(value) c:RegisterEffect(e) return e
+ e:SetValue(value) c:RegisterEffect(packProtectionHint(e)) return e
 end
 local function temp(c,code,v,reset)
  local a=Effect.CreateEffect(c) a:SetType(EFFECT_TYPE_SINGLE) a:SetCode(code) a:SetValue(v)
- a:SetReset(reset or (RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)) c:RegisterEffect(a)
+ a:SetReset(reset or (RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)) c:RegisterEffect(packProtectionHint(a))
 end
 local function permanent(c,code,v) temp(c,code,v,RESET_EVENT|RESETS_STANDARD) end
 local function nextend(tp)
@@ -90,7 +101,7 @@ end
 local function ignition(c,cost,hard)
  local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_IGNITION) e:SetRange(LOCATION_MZONE)
  if hard then e:SetCountLimit(1,id) else e:SetCountLimit(1) end
- if cost then e:SetCost(cost) end e:SetTarget(s.tg) e:SetOperation(s.op) c:RegisterEffect(e)
+ if cost then e:SetCost(cost) end e:SetTarget(s.tg) e:SetOperation(s.op) c:RegisterEffect(packProtectionHint(e))
 end
 local function activate(c,cost,hard)
  local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_ACTIVATE) e:SetCode(EVENT_FREE_CHAIN)
@@ -182,16 +193,16 @@ function s.initial_effect(c)
   local a=Effect.CreateEffect(c) a:SetType(EFFECT_TYPE_FIELD) a:SetCode(code) a:SetRange(LOCATION_FZONE)
   if code==EFFECT_DECREASE_TRIBUTE then a:SetTargetRange(LOCATION_HAND,0) a:SetTarget(function(e,tc) return tc:IsLevelAbove(7) and tc:IsAttribute(ATTRIBUTE_LIGHT|ATTRIBUTE_DARK) end) a:SetValue(1)
   elseif code==EFFECT_INDESTRUCTABLE_EFFECT then a:SetTargetRange(LOCATION_MZONE,0) a:SetTarget(function(e,tc) return tc:IsFaceup() and tc:IsCode(A) end) a:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end)
-  else a:SetTargetRange(LOCATION_MZONE,0) a:SetTarget(function(e,tc) return tc:IsFaceup() and tc:IsAttribute(ATTRIBUTE_LIGHT|ATTRIBUTE_DARK) end) a:SetValue(500) end c:RegisterEffect(a)
+  else a:SetTargetRange(LOCATION_MZONE,0) a:SetTarget(function(e,tc) return tc:IsFaceup() and tc:IsAttribute(ATTRIBUTE_LIGHT|ATTRIBUTE_DARK) end) a:SetValue(500) end c:RegisterEffect(packProtectionHint(a))
  end
  for _,code in ipairs({EFFECT_CANNOT_SUMMON,EFFECT_CANNOT_SPECIAL_SUMMON,EFFECT_CANNOT_ACTIVATE}) do
   local a=Effect.CreateEffect(c) a:SetType(EFFECT_TYPE_FIELD) a:SetCode(code) a:SetProperty(EFFECT_FLAG_PLAYER_TARGET) a:SetRange(LOCATION_FZONE) a:SetTargetRange(1,1) a:SetCondition(s.window)
-  if code==EFFECT_CANNOT_ACTIVATE then a:SetValue(s.spelllimit) else a:SetTarget(s.summonlimit) end c:RegisterEffect(a)
+  if code==EFFECT_CANNOT_ACTIVATE then a:SetValue(s.spelllimit) else a:SetTarget(s.summonlimit) end c:RegisterEffect(packProtectionHint(a))
  end
  local a=Effect.CreateEffect(c) a:SetType(EFFECT_TYPE_FIELD) a:SetCode(EFFECT_CANNOT_ATTACK) a:SetRange(LOCATION_FZONE) a:SetTargetRange(LOCATION_MZONE,LOCATION_MZONE) a:SetCondition(s.window) a:SetTarget(s.attacklimit) c:RegisterEffect(a)
  if not s.global_check then s.global_check=true
   Duel.AddCustomActivityCounter(id,ACTIVITY_CHAIN,function(re) return not (re:IsHasType(EFFECT_TYPE_ACTIVATE) and re:GetHandler():IsSpell()) end)
-  for _,code in ipairs({EVENT_SUMMON_SUCCESS,EVENT_SPSUMMON_SUCCESS}) do local g=Effect.CreateEffect(c) g:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) g:SetCode(code) g:SetOperation(s.countsum) Duel.RegisterEffect(g,0) end
+  for _,code in ipairs({EVENT_SUMMON_SUCCESS,EVENT_SPSUMMON_SUCCESS}) do local g=Effect.CreateEffect(c) g:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) g:SetCode(code) g:SetOperation(s.countsum) Duel.RegisterEffect(packProtectionHint(g),0) end
   local g=Effect.CreateEffect(c) g:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) g:SetCode(EVENT_ATTACK_ANNOUNCE) g:SetOperation(s.countattack) Duel.RegisterEffect(g,0)
  end
 end

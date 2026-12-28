@@ -4,6 +4,17 @@
 -- Rush Ritual Monsters are summoned from the Extra Deck by a Ritual Spell.
 -- This script implements the monster's effect, not a Ritual Spell.
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019250,slot))
+ return e
+end
 
 function s.initial_effect(c)
     c:EnableReviveLimit()
@@ -16,6 +27,7 @@ function s.initial_effect(c)
     local e1=Effect.CreateEffect(c)
     e1:SetCategory(CATEGORY_TODECK|CATEGORY_ATKCHANGE)
     e1:SetType(EFFECT_TYPE_IGNITION)
+    e1:SetDescription(aux.Stringid(id,9))
     e1:SetRange(LOCATION_MZONE)
     e1:SetCountLimit(1)
     e1:SetCost(s.cost)
@@ -84,5 +96,5 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e3:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e3:SetValue(1)
     e3:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END|RESET_OPPO_TURN)
-    c:RegisterEffect(e3)
+    c:RegisterEffect(packProtectionHint(e3))
 end

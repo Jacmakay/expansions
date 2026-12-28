@@ -2,6 +2,19 @@
 -- Custom Rush Duel Monster
 -- Card ID: 190019212
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_HAND then slot=7
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019212,slot))
+ return e
+end
 
 function s.initial_effect(c)
     -- While this card is face-up, you take no battle damage
@@ -31,7 +44,7 @@ function s.initial_effect(c)
     e3:SetRange(LOCATION_MZONE)
     e3:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e3:SetValue(1)
-    c:RegisterEffect(e3)
+    c:RegisterEffect(packProtectionHint(e3))
 
     -- Cannot be returned to the hand by card effects.
     local e4=Effect.CreateEffect(c)
@@ -41,12 +54,12 @@ function s.initial_effect(c)
     e4:SetRange(LOCATION_MZONE)
     e4:SetTargetRange(1,1)
     e4:SetTarget(s.returnlimit)
-    c:RegisterEffect(e4)
+    c:RegisterEffect(packProtectionHint(e4))
 
     -- Cannot be returned to the Deck by card effects.
     local e5=e4:Clone()
     e5:SetCode(EFFECT_CANNOT_TO_DECK)
-    c:RegisterEffect(e5)
+    c:RegisterEffect(packProtectionHint(e5))
 end
 
 function s.battlecon(e)

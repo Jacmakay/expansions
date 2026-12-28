@@ -13,6 +13,7 @@ function s.initial_effect(c)
     local e1=Effect.CreateEffect(c)
     e1:SetCategory(CATEGORY_DECKDES|CATEGORY_TOHAND)
     e1:SetType(EFFECT_TYPE_IGNITION)
+    e1:SetDescription(aux.Stringid(id,9))
     e1:SetRange(LOCATION_MZONE)
     e1:SetCountLimit(1) -- Rush Duel: once per turn per face-up copy
     e1:SetCondition(s.condition)

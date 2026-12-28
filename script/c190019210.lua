@@ -14,6 +14,18 @@
 -- In the custom Rush Duel environment, Ritual Monsters use the Extra Deck.
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_SEND_REPLACE then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019210,slot))
+ return e
+end
 
 function s.initial_effect(c)
     c:EnableReviveLimit()
@@ -38,7 +50,7 @@ function s.initial_effect(c)
     e2:SetType(EFFECT_TYPE_SINGLE)
     e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e2:SetValue(1)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
 
     -- Continuous: a normal monster attack plus two more on monsters.
     local e3=Effect.CreateEffect(c)
@@ -73,7 +85,7 @@ function s.initial_effect(c)
     e6:SetCondition(s.galaxycon)
     e6:SetTarget(s.reptg)
     e6:SetValue(s.repval)
-    c:RegisterEffect(e6)
+    c:RegisterEffect(packProtectionHint(e6))
 end
 
 -- Check the actual Ritual Materials, not the monsters that happen to

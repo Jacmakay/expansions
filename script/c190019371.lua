@@ -2,6 +2,17 @@
 -- Creation Pack 3 Over Tempest | 190019371
 -- Draft EDOPro Rush Duel script. See README and manifest.
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019371,slot))
+ return e
+end
 
 local M=LOCATION_MZONE
 local G=LOCATION_GRAVE
@@ -70,7 +81,7 @@ local function mod(c,src,ec,v,tp,duration)
  local e=Effect.CreateEffect(src); e:SetType(EFFECT_TYPE_SINGLE); e:SetCode(ec); e:SetValue(v)
  if duration=='permanent' then e:SetReset(RESET_EVENT|RESETS_STANDARD)
  else local r,n=reset(tp,duration=='opponent'); e:SetReset(r,n) end
- c:RegisterEffect(e)
+ c:RegisterEffect(packProtectionHint(e))
 end
 local function alive(e) local c=e:GetHandler(); return c:IsFaceup() and c:IsRelateToEffect(e) end
 local function no_destroy(e,re,rp) return rp~=e:GetHandlerPlayer() end
@@ -99,12 +110,12 @@ local function register(c,kind,cost,check,op,hard,event,cond,cat)
  if cond then e:SetCondition(cond) end
  if cost then e:SetCost(cost) end
  e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return not check or check(e,tp) end end)
- e:SetOperation(op); c:RegisterEffect(e); return e
+ e:SetOperation(op); c:RegisterEffect(packProtectionHint(e)); return e
 end
 local function single(c,ec,val,range,cond)
  local e=Effect.CreateEffect(c); e:SetType(EFFECT_TYPE_SINGLE); e:SetCode(ec)
  if range then e:SetProperty(EFFECT_FLAG_SINGLE_RANGE); e:SetRange(range) end
- if val~=nil then e:SetValue(val) end; if cond then e:SetCondition(cond) end; c:RegisterEffect(e); return e
+ if val~=nil then e:SetValue(val) end; if cond then e:SetCondition(cond) end; c:RegisterEffect(packProtectionHint(e)); return e
 end
 local function namechange(c,n,range)
  single(c,EFFECT_CHANGE_CODE,n,range or M)

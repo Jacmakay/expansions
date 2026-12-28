@@ -5,6 +5,17 @@
 -- monsters with <=3000 ATK. Can attack monsters twice each Battle Phase.
 -- At the end of a Battle Phase in which it attacked: damage BOTH players 1000.
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019416,slot))
+ return e
+end
 function s.initial_effect(c)
     -- Inherent Special Summon from hand.
     local e1=Effect.CreateEffect(c)
@@ -20,7 +31,7 @@ function s.initial_effect(c)
     e2:SetType(EFFECT_TYPE_SINGLE)
     e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e2:SetValue(s.indval)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
     -- One additional attack on a monster per Battle Phase.
     local e3=Effect.CreateEffect(c)
     e3:SetType(EFFECT_TYPE_SINGLE)
@@ -38,6 +49,7 @@ function s.initial_effect(c)
     -- Damage both players at the end of a Battle Phase it attacked in.
     local e5=Effect.CreateEffect(c)
     e5:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_TRIGGER_F)
+    e5:SetDescription(aux.Stringid(id,9))
     e5:SetRange(LOCATION_MZONE)
     e5:SetCode(EVENT_PHASE+PHASE_BATTLE)
     e5:SetCategory(CATEGORY_DAMAGE)

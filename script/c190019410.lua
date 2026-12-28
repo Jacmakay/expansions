@@ -11,6 +11,19 @@
 -- This card cannot be destroyed by battle with Level 11 or lower monsters.
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_INDESTRUCTABLE_BATTLE then slot=7
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019410,slot))
+ return e
+end
 
 function s.initial_effect(c)
     -- A separate Ritual Spell / summon procedure Ritual Summons this monster.
@@ -80,7 +93,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e2:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
     e2:SetValue(s.battlefilter)
     e2:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_DISABLE)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
 
     -- 2 End Phases: your current turn's End Phase, then your
     -- opponent's next End Phase. These effects also stop if this
@@ -93,7 +106,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e3:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e3:SetValue(1)
     e3:SetReset(reset,2)
-    c:RegisterEffect(e3)
+    c:RegisterEffect(packProtectionHint(e3))
 
     -- Stop effect-based returns to the Deck / Extra Deck.
     local e4=Effect.CreateEffect(c)
@@ -103,11 +116,11 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e4:SetCode(EFFECT_CANNOT_TO_DECK)
     e4:SetValue(1)
     e4:SetReset(reset,2)
-    c:RegisterEffect(e4)
+    c:RegisterEffect(packProtectionHint(e4))
 
     -- Extra Deck monsters may be returned there by an effect that
     -- says 'return to the hand', so block that route as well.
-    local e5=e4:Clone()
+    local e5=e4:Clone() do local f,g=e5:GetProperty() e5:SetProperty(f & ~EFFECT_FLAG_CLIENT_HINT,g) e5:SetDescription(0) end
     e5:SetCode(EFFECT_CANNOT_TO_HAND)
     c:RegisterEffect(e5)
 end

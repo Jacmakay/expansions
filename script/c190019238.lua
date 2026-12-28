@@ -12,6 +12,17 @@
 -- GY, then optionally equip WIND Sea Serpent Union monsters from your GY.
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019238,slot))
+ return e
+end
 local SPIRIT_OF_GOU=190019235
 s.listed_names={SPIRIT_OF_GOU}
 
@@ -128,7 +139,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e2:SetValue(1)
     e2:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,2)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
 
     -- Optional additional sequence only after 5+ WIND Sea Serpents.
     if windcount<5 then return end

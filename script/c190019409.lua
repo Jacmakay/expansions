@@ -4,6 +4,19 @@
 -- Materials: "Harbinger of Tides Heart of Terminus" + 2 WATER Cyberse monsters
 -- Test implementation: simulates a forced clash with effect damage/destruction.
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_BATTLE then slot=8
+ elseif code==EFFECT_CANNOT_TO_HAND then slot=7
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019409,slot))
+ return e
+end
 local HEART=190019410
 s.listed_names={HEART}
 
@@ -52,17 +65,17 @@ function s.initial_effect(c)
     e3:SetType(EFFECT_TYPE_SINGLE)
     e3:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
     e3:SetValue(s.battleprotect)
-    c:RegisterEffect(e3)
+    c:RegisterEffect(packProtectionHint(e3))
 
     -- Cannot be returned to hand/Deck/Extra Deck by an opponent's card effect.
     local e4=Effect.CreateEffect(c)
     e4:SetType(EFFECT_TYPE_SINGLE)
     e4:SetCode(EFFECT_CANNOT_TO_DECK)
     e4:SetValue(1)
-    c:RegisterEffect(e4)
+    c:RegisterEffect(packProtectionHint(e4))
     local e5=e4:Clone()
     e5:SetCode(EFFECT_CANNOT_TO_HAND)
-    c:RegisterEffect(e5)
+    c:RegisterEffect(packProtectionHint(e5))
 end
 
 function s.matfilter(c,fc,sumtype,tp)

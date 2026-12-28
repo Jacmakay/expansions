@@ -1,6 +1,18 @@
 -- Harbinger of Parabellum — Dragonic Warfare
 -- Creation Pack 3 Over Tempest
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019385,slot))
+ return e
+end
 local BASE=190019477
 local EIN=190019039
 local ZERO=190019069
@@ -16,7 +28,7 @@ local function apply(c,src,code,val)
  e:SetCode(code)
  if val~=nil then e:SetValue(val) end
  e:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)
- c:RegisterEffect(e)
+ c:RegisterEffect(packProtectionHint(e))
 end
 local function hikaru(c)
  return c:IsFaceup() and c:IsCode(BASE,RIT)
@@ -35,7 +47,7 @@ function s.initial_effect(c)
  e:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
  e:SetRange(M)
  e:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end)
- c:RegisterEffect(e)
+ c:RegisterEffect(packProtectionHint(e))
  -- On-field protection against opponent's effects that would return it to the Extra Deck.
  local e1=Effect.CreateEffect(c)
  e1:SetType(EFFECT_TYPE_SINGLE)
@@ -43,9 +55,10 @@ function s.initial_effect(c)
  e1:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
  e1:SetRange(M)
  e1:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end)
- c:RegisterEffect(e1)
+ c:RegisterEffect(packProtectionHint(e1))
  local e2=Effect.CreateEffect(c)
  e2:SetType(EFFECT_TYPE_IGNITION)
+ e2:SetDescription(aux.Stringid(id,9))
  e2:SetRange(M)
  e2:SetCountLimit(1)
  e2:SetCost(s.cost)

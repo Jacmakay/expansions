@@ -1,5 +1,16 @@
 --Maximum Purple Lord of the Red
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019269,slot))
+ return e
+end
 function s.initial_effect(c)
     c:EnableReviveLimit()
     local e1=Effect.CreateEffect(c)
@@ -51,6 +62,6 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
         e1:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
         e1:SetValue(1)
         e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END|RESET_OPPO_TURN)
-        c:RegisterEffect(e1)
+        c:RegisterEffect(packProtectionHint(e1))
     end
 end

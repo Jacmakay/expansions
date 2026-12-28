@@ -14,6 +14,17 @@
 -- Rush Duel Ritual Summoning is handled by a separate Ritual Spell.
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019272,slot))
+ return e
+end
 
 function s.initial_effect(c)
     c:EnableReviveLimit()
@@ -107,5 +118,5 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e2:SetTarget(s.bwfilter)
     e2:SetValue(1)
     e2:SetReset(reset,2)
-    Duel.RegisterEffect(e2,tp)
+    Duel.RegisterEffect(packProtectionHint(e2),tp)
 end

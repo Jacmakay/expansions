@@ -2,6 +2,17 @@
 -- Custom EDOPro Rush Duel Ritual/Effect Monster
 -- Card ID: 190019260
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019260,slot))
+ return e
+end
 
 function s.initial_effect(c)
     c:EnableReviveLimit()
@@ -23,6 +34,7 @@ function s.initial_effect(c)
     local e2=Effect.CreateEffect(c)
     e2:SetCategory(CATEGORY_TOHAND|CATEGORY_ATKCHANGE)
     e2:SetType(EFFECT_TYPE_IGNITION)
+    e2:SetDescription(aux.Stringid(id,9))
     e2:SetRange(LOCATION_MZONE)
     e2:SetCountLimit(1)
     e2:SetCost(s.cost)
@@ -198,5 +210,5 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e2:SetValue(1)
     e2:SetReset(reset,2)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
 end

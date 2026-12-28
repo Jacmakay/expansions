@@ -18,6 +18,17 @@
 -- Can attack each monster the opponent controls once each.
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019276,slot))
+ return e
+end
 
 local VOIDVELG_REQUIEM=160010025
 local WAR_GOD_SOUL=190019275
@@ -48,7 +59,7 @@ function s.initial_effect(c)
     e2:SetType(EFFECT_TYPE_SINGLE)
     e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e2:SetValue(1)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
 
     -- Can attack all monsters the opponent controls, once each.
     local e3=Effect.CreateEffect(c)

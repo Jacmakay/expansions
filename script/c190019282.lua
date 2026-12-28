@@ -14,6 +14,17 @@
 -- be destroyed by card effects until the end of your opponent's turn.
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019282,slot))
+ return e
+end
 local SOUL_OF_DRAGON_HARBINGER=190019281
 s.listed_names={SOUL_OF_DRAGON_HARBINGER}
 
@@ -114,5 +125,5 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e3:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e3:SetValue(1)
     e3:SetReset(reset,2)
-    tc:RegisterEffect(e3)
+    tc:RegisterEffect(packProtectionHint(e3))
 end

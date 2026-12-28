@@ -15,6 +15,7 @@ function s.initial_effect(c)
     -- Rewind three turns when this Normal Spell resolves.
     local e1=Effect.CreateEffect(c)
     e1:SetType(EFFECT_TYPE_ACTIVATE)
+    e1:SetDescription(aux.Stringid(id,9))
     e1:SetCode(EVENT_FREE_CHAIN)
     e1:SetCondition(s.actcon)
     e1:SetOperation(s.activate)

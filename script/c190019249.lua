@@ -2,6 +2,17 @@
 -- Custom EDOPro Rush Duel card - 190019249
 -- Level 8 / FIRE / Pyro / Fusion / Effect / ATK 3000 / DEF 2500
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019249,slot))
+ return e
+end
 local SPIRIT_OF_ENJIN=190019246
 s.listed_names={SPIRIT_OF_ENJIN}
 
@@ -18,6 +29,7 @@ function s.initial_effect(c)
     local e1=Effect.CreateEffect(c)
     e1:SetCategory(CATEGORY_DESTROY|CATEGORY_ATKCHANGE)
     e1:SetType(EFFECT_TYPE_IGNITION)
+    e1:SetDescription(aux.Stringid(id,9))
     e1:SetRange(LOCATION_MZONE)
     e1:SetCountLimit(1)
     e1:SetCost(s.cost)
@@ -84,7 +96,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e1:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e1:SetValue(1)
     e1:SetReset(reset)
-    c:RegisterEffect(e1)
+    c:RegisterEffect(packProtectionHint(e1))
 
     local e2=Effect.CreateEffect(c)
     e2:SetType(EFFECT_TYPE_SINGLE)

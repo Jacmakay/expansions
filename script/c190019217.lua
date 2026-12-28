@@ -2,6 +2,18 @@
 -- Custom EDOPro Rush Duel card
 -- ID: 190019217
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_SEND_REPLACE then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019217,slot))
+ return e
+end
 
 function s.initial_effect(c)
     -- If you have a Level 7 monster in your GY, you may Normal Summon
@@ -20,6 +32,7 @@ function s.initial_effect(c)
     local e2=Effect.CreateEffect(c)
     e2:SetCategory(CATEGORY_TODECK|CATEGORY_DRAW|CATEGORY_ATKCHANGE)
     e2:SetType(EFFECT_TYPE_IGNITION)
+    e2:SetDescription(aux.Stringid(id,9))
     e2:SetRange(LOCATION_MZONE)
     e2:SetCountLimit(1)
     e2:SetCost(s.drcost)
@@ -100,7 +113,7 @@ function s.applyprotection(c)
     e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e2:SetValue(1)
     e2:SetReset(reset)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
 
     -- Prevent only effect-driven returns. A blanket CANNOT_TO_DECK
     -- also fails IsAbleToDeckAsCost during Contact Fusion selection.
@@ -109,7 +122,7 @@ function s.applyprotection(c)
     e3:SetCode(EFFECT_SEND_REPLACE)
     e3:SetTarget(s.preventreturn)
     e3:SetReset(reset)
-    c:RegisterEffect(e3)
+    c:RegisterEffect(packProtectionHint(e3))
 end
 
 function s.preventreturn(e,tp,eg,ep,ev,re,r,rp,chk)

@@ -13,6 +13,17 @@
 -- this card gains 1500 ATK instead of 1000.
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019299,slot))
+ return e
+end
 
 function s.initial_effect(c)
     c:EnableReviveLimit()
@@ -92,5 +103,5 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e4:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e4:SetValue(1)
     e4:SetReset(reset)
-    c:RegisterEffect(e4)
+    c:RegisterEffect(packProtectionHint(e4))
 end

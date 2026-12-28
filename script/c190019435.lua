@@ -3,6 +3,17 @@
 -- [EFFECT] Mill bottom 4 opponent Deck cards. Protect and boost all your Level 4 monsters
 -- by 1500 ATK through the end of the opponent's next turn.
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019435,slot))
+ return e
+end
 function s.initial_effect(c)
  local e1=Effect.CreateEffect(c)
  e1:SetType(EFFECT_TYPE_IGNITION)
@@ -42,7 +53,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
   local e2=e1:Clone()
   e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
   e2:SetValue(1)
-  tc:RegisterEffect(e2)
+  tc:RegisterEffect(packProtectionHint(e2))
  end
 end
 function s.lvfour(c) return c:IsFaceup() and c:IsMonster() and c:IsLevel(4) end

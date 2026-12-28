@@ -9,6 +9,17 @@
 -- become indestructible by card effects until the end of your opponent's next turn.
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019237,slot))
+ return e
+end
 local SPIRIT_OF_GOU=190019235
 s.listed_names={SPIRIT_OF_GOU}
 
@@ -91,5 +102,5 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e2:SetValue(1)
     e2:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END|RESET_OPPO_TURN,1)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
 end

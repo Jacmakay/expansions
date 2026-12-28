@@ -2,6 +2,19 @@
 --Card ID: 190019422
 --Rush Duel - DARK / Fiend / Ritual / Effect
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_INDESTRUCTABLE_BATTLE then slot=7
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019422,slot))
+ return e
+end
 
 function s.initial_effect(c)
     --Ritual monsters must first be properly Ritual Summoned
@@ -25,7 +38,7 @@ function s.initial_effect(c)
     e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e2:SetRange(LOCATION_MZONE)
     e2:SetValue(1)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
 
     --Cannot be returned from the field to the Extra Deck by card effects.
     --Engine approximation: EFFECT_CANNOT_TO_DECK also prevents returning
@@ -36,7 +49,7 @@ function s.initial_effect(c)
     e3:SetCode(EFFECT_CANNOT_TO_DECK)
     e3:SetRange(LOCATION_MZONE)
     e3:SetValue(1)
-    c:RegisterEffect(e3)
+    c:RegisterEffect(packProtectionHint(e3))
 
     --Cannot be destroyed by battle with a Level 11 or lower monster.
     local e4=Effect.CreateEffect(c)
@@ -45,7 +58,7 @@ function s.initial_effect(c)
     e4:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
     e4:SetRange(LOCATION_MZONE)
     e4:SetValue(s.battleval)
-    c:RegisterEffect(e4)
+    c:RegisterEffect(packProtectionHint(e4))
 end
 
 function s.atktg(e,c)

@@ -2,6 +2,19 @@
 -- Custom EDOPro / Rush Duel card
 -- ID: 190019218
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_HAND then slot=7
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019218,slot))
+ return e
+end
 
 function s.initial_effect(c)
     -- [REQUIREMENT] Shuffle 2 WATER monsters from your GY into the Deck.
@@ -77,7 +90,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e1:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e1:SetValue(1)
     e1:SetReset(reset,2)
-    c:RegisterEffect(e1)
+    c:RegisterEffect(packProtectionHint(e1))
 
     -- Cannot be returned to the hand.
     local e2=Effect.CreateEffect(c)
@@ -85,7 +98,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e2:SetCode(EFFECT_CANNOT_TO_HAND)
     e2:SetValue(1)
     e2:SetReset(reset,2)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
 
     -- Cannot be returned to the Deck.
     local e3=Effect.CreateEffect(c)
@@ -93,5 +106,5 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e3:SetCode(EFFECT_CANNOT_TO_DECK)
     e3:SetValue(1)
     e3:SetReset(reset,2)
-    c:RegisterEffect(e3)
+    c:RegisterEffect(packProtectionHint(e3))
 end

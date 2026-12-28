@@ -16,6 +16,19 @@
 -- While Terminus Blade is in your GY, this card cannot change battle position.
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_HAND then slot=7
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019215,slot))
+ return e
+end
 local ENFORCER=190019213
 local TERMINUS_BLADE=190019214
 
@@ -115,18 +128,18 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e4:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e4:SetValue(1)
     e4:SetReset(reset,2)
-    c:RegisterEffect(e4)
+    c:RegisterEffect(packProtectionHint(e4))
 
     -- Cannot be returned from the field to the hand or Deck.
     local e5=Effect.CreateEffect(c)
     e5:SetType(EFFECT_TYPE_SINGLE)
     e5:SetCode(EFFECT_CANNOT_TO_HAND)
     e5:SetReset(reset,2)
-    c:RegisterEffect(e5)
+    c:RegisterEffect(packProtectionHint(e5))
 
     local e6=e5:Clone()
     e6:SetCode(EFFECT_CANNOT_TO_DECK)
-    c:RegisterEffect(e6)
+    c:RegisterEffect(packProtectionHint(e6))
 end
 
 function s.poscondition(e)

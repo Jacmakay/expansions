@@ -1,6 +1,17 @@
 -- Harbinger of Parabellum — No Longer a Cry Baby
 -- Creation Pack 3 Over Tempest; draft, not gameplay tested
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019391,slot))
+ return e
+end
 local M,G,H=LOCATION_MZONE,LOCATION_GRAVE,LOCATION_HAND
 local function exists(tp,f,loc,opp,n,exc,...)
  return Duel.IsExistingMatchingCard(f,tp,loc,opp,n or 1,exc,...)
@@ -51,7 +62,7 @@ function s.initial_effect(c)
  e:SetType(EFFECT_TYPE_SINGLE); e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  e:SetProperty(EFFECT_FLAG_SINGLE_RANGE); e:SetRange(M)
  e:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end)
- c:RegisterEffect(e)
+ c:RegisterEffect(packProtectionHint(e))
  register(c,true,s.cost,s.target,s.operation,CATEGORY_DESTROY|CATEGORY_SPECIAL_SUMMON,false)
 end
 function s.contactfilter(c)
