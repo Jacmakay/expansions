@@ -1,5 +1,18 @@
 -- Saber, The Lion King
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_HAND then slot=7
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019688,slot))
+ return e
+end
 function s.initial_effect(c)
  c:EnableReviveLimit()
  Fusion.AddProcMix(c,true,true,190019680,190019687)
@@ -11,14 +24,14 @@ function s.initial_effect(c)
  p:SetCondition(s.equipped)
  p:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  p:SetValue(function(e,re,rp) return rp==1-e:GetHandlerPlayer() end)
- c:RegisterEffect(p)
+ c:RegisterEffect(packProtectionHint(p))
  for _,code in ipairs({EFFECT_CANNOT_TO_HAND,EFFECT_CANNOT_TO_DECK}) do
   local r=p:Clone()
   r:SetCode(code)
   r:SetValue(function(e,tc,rp,reason,re)
    return rp==1-e:GetHandlerPlayer() and (reason&REASON_EFFECT)~=0
   end)
-  c:RegisterEffect(r)
+  c:RegisterEffect(packProtectionHint(r))
  end
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_IGNITION)
@@ -46,7 +59,7 @@ function s.buff(c,code,value,turns)
  a:SetCode(code)
  a:SetValue(value)
  a:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,turns)
- c:RegisterEffect(a)
+ c:RegisterEffect(packProtectionHint(a))
 end
 function s.op(e,tp)
  local c=e:GetHandler()

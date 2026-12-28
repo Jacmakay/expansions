@@ -1,5 +1,18 @@
 -- Genesis Dragon — Absolute Zerofinity
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_INDESTRUCTABLE_COUNT then slot=7
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019848,slot))
+ return e
+end
 local CHOSEN=id
 local ACTIVE=id+10000000
 function s.initial_effect(c)
@@ -20,14 +33,14 @@ function s.initial_effect(c)
  b:SetRange(LOCATION_MZONE)
  b:SetCode(EFFECT_INDESTRUCTABLE_COUNT)
  b:SetValue(function(e,re,r,rp) return (r&REASON_BATTLE)~=0 and 1 or 0 end)
- c:RegisterEffect(b)
+ c:RegisterEffect(packProtectionHint(b))
  local n=Effect.CreateEffect(c)
  n:SetType(EFFECT_TYPE_SINGLE)
  n:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
  n:SetRange(LOCATION_MZONE)
  n:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  n:SetValue(1)
- c:RegisterEffect(n)
+ c:RegisterEffect(packProtectionHint(n))
  local p=Effect.CreateEffect(c)
  p:SetType(EFFECT_TYPE_FIELD)
  p:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
@@ -35,7 +48,7 @@ function s.initial_effect(c)
  p:SetCode(EFFECT_CANNOT_TO_DECK)
  p:SetTargetRange(1,1)
  p:SetTarget(function(e,tc) return tc==e:GetHandler() end)
- c:RegisterEffect(p)
+ c:RegisterEffect(packProtectionHint(p))
  local a=Effect.CreateEffect(c)
  a:SetDescription(aux.Stringid(id,0))
  a:SetType(EFFECT_TYPE_IGNITION)
@@ -101,7 +114,7 @@ function s.operation(e,tp)
    pe:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
    pe:SetCode(code)
    pe:SetTargetRange(1,0)
-   Duel.RegisterEffect(pe,p)
+   Duel.RegisterEffect(packProtectionHint(pe),p)
    if code==EFFECT_CANNOT_LOSE_EFFECT then protection[p]=pe end
   end
 

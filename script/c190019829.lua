@@ -1,5 +1,17 @@
 -- Dawn, Sovereign of Absolute Destruction
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019829,slot))
+ return e
+end
 local standard=RESET_EVENT|RESETS_STANDARD
 local function haslevel(c)
  return c:IsMonster() and not c:IsType(TYPE_XYZ|TYPE_LINK)
@@ -28,11 +40,11 @@ function s.initial_effect(c)
  e2:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
  e2:SetRange(LOCATION_MZONE)
  e2:SetValue(aux.indoval)
- c:RegisterEffect(e2)
+ c:RegisterEffect(packProtectionHint(e2))
  local e3=e2:Clone()
  e3:SetCode(EFFECT_CANNOT_TO_DECK)
  e3:SetValue(function(e,tc,p,r,re) return p~=e:GetHandlerPlayer() and (r&REASON_EFFECT)~=0 end)
- c:RegisterEffect(e3)
+ c:RegisterEffect(packProtectionHint(e3))
  local e4=Effect.CreateEffect(c)
  e4:SetType(EFFECT_TYPE_SINGLE)
  e4:SetCode(EFFECT_UPDATE_ATTACK)
@@ -80,7 +92,7 @@ local function register_change(source,tc,code,value)
  x:SetCode(code)
  x:SetValue(value)
  x:SetReset(standard)
- tc:RegisterEffect(x)
+ tc:RegisterEffect(packProtectionHint(x))
 end
 function s.operation(e,tp)
  local c=e:GetHandler()

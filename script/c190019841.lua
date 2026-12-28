@@ -9,6 +9,7 @@ end
 function s.initial_effect(c)
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_ACTIVATE)
+ e:SetDescription(aux.Stringid(id,9))
  e:SetCode(EVENT_FREE_CHAIN)
  e:SetCategory(CATEGORY_DESTROY|CATEGORY_POSITION)
  e:SetCondition(s.condition)

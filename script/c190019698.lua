@@ -1,5 +1,18 @@
 -- Niva, Seraphim of Arcane Earth | Rush Duel
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_HAND then slot=7
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019698,slot))
+ return e
+end
 function s.initial_effect(c)
  c:EnableReviveLimit()
  Fusion.AddProcMix(c,false,true,190019696,s.rock,s.rock)
@@ -9,7 +22,7 @@ function s.initial_effect(c)
  armor:SetRange(LOCATION_MZONE)
  armor:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  armor:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end)
- c:RegisterEffect(armor)
+ c:RegisterEffect(packProtectionHint(armor))
 
  for _,code in ipairs({EFFECT_CANNOT_TO_HAND,EFFECT_CANNOT_TO_DECK}) do
   local guard=armor:Clone()
@@ -17,7 +30,7 @@ function s.initial_effect(c)
   guard:SetValue(function(e,tc,rp,r,re)
    return (r&REASON_EFFECT)~=0 and re~=nil and re:GetHandlerPlayer()~=tc:GetControler()
   end)
-  c:RegisterEffect(guard)
+  c:RegisterEffect(packProtectionHint(guard))
  end
 
  local e=Effect.CreateEffect(c)
@@ -47,7 +60,7 @@ function s.temp(c,source,code,value)
  ef:SetCode(code)
  if value~=nil then ef:SetValue(value) end
  ef:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)
- c:RegisterEffect(ef)
+ c:RegisterEffect(packProtectionHint(ef))
 end
 
 function s.enemy(tc)

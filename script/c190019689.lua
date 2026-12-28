@@ -5,6 +5,7 @@ local TERMINUS_DAWN=190019849
 function s.initial_effect(c)
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_ACTIVATE)
+ e:SetDescription(aux.Stringid(id,9))
  e:SetCode(EVENT_FREE_CHAIN)
  e:SetCost(s.cost)
  e:SetTarget(s.tg)

@@ -2,6 +2,17 @@
 -- Dawn of Destruction Zero | TCG/OCG custom | 190019709
 -- CDB alias 44508094 implements the always-treated-as name rule (including deck construction).
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_COUNT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019709,slot))
+ return e
+end
 local SET_SHOOTING=0xa50
 s.listed_names={44508094}
 s.listed_series={0xa3,SET_SHOOTING}
@@ -85,5 +96,5 @@ function s.protop(e,tp,eg,ep,ev,re,r,rp)
     p:SetTargetRange(LOCATION_ONFIELD,0)
     p:SetValue(1)
     p:SetReset(RESET_PHASE|PHASE_END)
-    Duel.RegisterEffect(p,tp)
+    Duel.RegisterEffect(packProtectionHint(p),tp)
 end

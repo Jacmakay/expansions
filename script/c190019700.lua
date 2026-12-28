@@ -1,6 +1,17 @@
 -- Shooting Star Dragon - Genesis Overdrive Zero
 -- Dawn of Destruction Zero | TCG/OCG custom | 190019700
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_IMMUNE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019700,slot))
+ return e
+end
 s.listed_names={24696097,63436931}
 function s.initial_effect(c)
     c:EnableReviveLimit()
@@ -31,7 +42,7 @@ function s.initial_effect(c)
     im:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
     im:SetRange(LOCATION_MZONE)
     im:SetValue(function(e,te) return te:GetOwner()~=e:GetHandler() end)
-    c:RegisterEffect(im)
+    c:RegisterEffect(packProtectionHint(im))
     local a=Effect.CreateEffect(c)
     a:SetDescription(aux.Stringid(id,0))
     a:SetType(EFFECT_TYPE_IGNITION)

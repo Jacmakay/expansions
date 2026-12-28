@@ -1,6 +1,17 @@
 -- Voiuzem — Underworld Endbringer Full Release
 -- Creation Pack 05 | TCG/OCG | custom
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_IMMUNE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019727,slot))
+ return e
+end
 local SET_UNDERWORLD=0xa51
 s.listed_series={SET_UNDERWORLD}
 local TERROR={11110218,63086455,85698115}
@@ -43,7 +54,7 @@ function s.initial_effect(c)
  e1:SetRange(LOCATION_MZONE)
  e1:SetCondition(s.immcon)
  e1:SetValue(s.immval)
- c:RegisterEffect(e1)
+ c:RegisterEffect(packProtectionHint(e1))
  local e2=Effect.CreateEffect(c)
  e2:SetDescription(aux.Stringid(id,0))
  e2:SetType(EFFECT_TYPE_QUICK_O)

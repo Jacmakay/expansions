@@ -1,5 +1,17 @@
 -- Endbringer of Absolute Zero
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019825,slot))
+ return e
+end
 
 local H={}
 local DAWN=190019199
@@ -17,7 +29,7 @@ function H.discard(tp,chk,f)
 end
 function H.effect(c,code,val,reset,count)
  local x=Effect.CreateEffect(c); x:SetType(EFFECT_TYPE_SINGLE); x:SetCode(code); x:SetValue(val)
- if reset then x:SetReset(reset,count or 1) end; c:RegisterEffect(x); return x
+ if reset then x:SetReset(reset,count or 1) end; c:RegisterEffect(packProtectionHint(x)); return x
 end
 function H.live(e) local c=e:GetHandler(); return c:IsFaceup() and c:IsRelateToEffect(e) end
 function H.atk(e,n,lasting)
@@ -25,9 +37,9 @@ function H.atk(e,n,lasting)
 end
 function H.protect(c,all,returnextra)
  local e=Effect.CreateEffect(c); e:SetType(EFFECT_TYPE_SINGLE); e:SetProperty(EFFECT_FLAG_SINGLE_RANGE); e:SetRange(LOCATION_MZONE); e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
- e:SetValue(all and 1 or function(e,re,rp) return rp~=e:GetHandlerPlayer() end); c:RegisterEffect(e)
+ e:SetValue(all and 1 or function(e,re,rp) return rp~=e:GetHandlerPlayer() end); c:RegisterEffect(packProtectionHint(e))
  if returnextra then
-  local x=e:Clone(); x:SetCode(EFFECT_CANNOT_TO_DECK); x:SetValue(function(e,tc,p,r,re) return p~=e:GetHandlerPlayer() and (r&REASON_EFFECT)~=0 end); c:RegisterEffect(x)
+  local x=e:Clone(); x:SetCode(EFFECT_CANNOT_TO_DECK); x:SetValue(function(e,tc,p,r,re) return p~=e:GetHandlerPlayer() and (r&REASON_EFFECT)~=0 end); c:RegisterEffect(packProtectionHint(x))
  end
 end
 function H.register(c,typ,code,category,cost,check,op,cond,hard)
@@ -37,7 +49,7 @@ function H.register(c,typ,code,category,cost,check,op,cond,hard)
  if cond then e:SetCondition(cond) end
  if cost then e:SetCost(function(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return cost(e,tp,0) end; cost(e,tp,1) end) end
  e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return not check or check(e,tp) end end)
- e:SetOperation(op); c:RegisterEffect(e); return e
+ e:SetOperation(op); c:RegisterEffect(packProtectionHint(e)); return e
 end
 function H.ign(c,cat,cost,check,op) return H.register(c,EFFECT_TYPE_IGNITION,EVENT_FREE_CHAIN,cat,cost,check,op) end
 

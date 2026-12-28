@@ -1,4 +1,15 @@
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_IMMUNE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019717,slot))
+ return e
+end
 local SET=0x135
 function s.initial_effect(c)
 c:EnableReviveLimit()
@@ -7,7 +18,7 @@ local e1=Effect.CreateEffect(c)
 e1:SetType(EFFECT_TYPE_SINGLE)
 e1:SetCode(EFFECT_IMMUNE_EFFECT)
 e1:SetValue(s.imm)
-c:RegisterEffect(e1)
+c:RegisterEffect(packProtectionHint(e1))
 local e2=Effect.CreateEffect(c)
 e2:SetType(EFFECT_TYPE_SINGLE)
 e2:SetCode(EFFECT_UPDATE_ATTACK)
@@ -16,6 +27,7 @@ c:RegisterEffect(e2)
 s.install_link_credit()
 local e4=Effect.CreateEffect(c)
 e4:SetType(EFFECT_TYPE_QUICK_O)
+e4:SetDescription(aux.Stringid(id,9))
 e4:SetCode(EVENT_FREE_CHAIN)
 e4:SetRange(LOCATION_MZONE)
 e4:SetCountLimit(1,{id,4})

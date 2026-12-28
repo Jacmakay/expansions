@@ -1,18 +1,30 @@
 -- Amelia, Toon Full Nova
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019663,slot))
+ return e
+end
 function s.initial_effect(c)
  c:EnableReviveLimit()
  local a=Effect.CreateEffect(c)
  a:SetType(EFFECT_TYPE_SINGLE) a:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
  a:SetRange(LOCATION_MZONE) a:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  a:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end)
- c:RegisterEffect(a)
+ c:RegisterEffect(packProtectionHint(a))
  local b=a:Clone()
  b:SetCode(EFFECT_CANNOT_TO_DECK)
  b:SetValue(function(e,tc,rp,r,re) return (r&REASON_EFFECT)~=0 and re~=nil and re:GetHandlerPlayer()~=tc:GetControler() end)
- c:RegisterEffect(b)
- local b2=b:Clone() b2:SetCode(EFFECT_CANNOT_TO_HAND) c:RegisterEffect(b2)
- local atk=a:Clone()
+ c:RegisterEffect(packProtectionHint(b))
+ local b2=b:Clone() do local f,g=b2:GetProperty() b2:SetProperty(f & ~EFFECT_FLAG_CLIENT_HINT,g) b2:SetDescription(0) end b2:SetCode(EFFECT_CANNOT_TO_HAND) c:RegisterEffect(b2)
+ local atk=a:Clone() do local f,g=atk:GetProperty() atk:SetProperty(f & ~EFFECT_FLAG_CLIENT_HINT,g) atk:SetDescription(0) end
  atk:SetCode(EFFECT_UPDATE_ATTACK) atk:SetValue(s.atk)
  c:RegisterEffect(atk)
  local t=Effect.CreateEffect(c)

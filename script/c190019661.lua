@@ -1,5 +1,16 @@
 -- Toon Force | Rush Duel
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_COUNT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019661,slot))
+ return e
+end
 local AWAKENING=190019660
 local NOVA=190019663
 function s.initial_effect(c)
@@ -35,7 +46,7 @@ function s.temp(source,tc,code,value)
  local a=Effect.CreateEffect(source)
  a:SetType(EFFECT_TYPE_SINGLE) a:SetCode(code) a:SetValue(value)
  a:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,2)
- tc:RegisterEffect(a)
+ tc:RegisterEffect(packProtectionHint(a))
 end
 function s.mat(c,e)
  return c:IsMonster() and c:IsAbleToGrave() and (c:IsLocation(LOCATION_HAND) or c:IsFaceup()) and not c:IsImmuneToEffect(e)

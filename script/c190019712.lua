@@ -1,5 +1,16 @@
 -- The Arrival Cyberse @Ignister - Overlimit
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_IMMUNE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019712,slot))
+ return e
+end
 local ARRIVAL=11738489
 s.listed_names={ARRIVAL,190019715}
 s.listed_series={0x135}
@@ -27,7 +38,7 @@ function s.initial_effect(c)
  e1:SetType(EFFECT_TYPE_SINGLE)
  e1:SetCode(EFFECT_IMMUNE_EFFECT)
  e1:SetValue(function(e,re) return re:GetOwner()~=e:GetHandler() end)
- c:RegisterEffect(e1)
+ c:RegisterEffect(packProtectionHint(e1))
  local e2=Effect.CreateEffect(c)
  e2:SetDescription(aux.Stringid(id,0))
  e2:SetCategory(CATEGORY_REMOVE)

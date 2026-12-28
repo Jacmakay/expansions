@@ -1,5 +1,16 @@
 -- Mad Rare Purgatory Dragon Baelzin
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019897,slot))
+ return e
+end
 -- Standalone EDOPro Rush Duel implementation draft.
 local SINBAD=190019850
 local DISTURB=160027062 -- Mad Rare Disturb
@@ -45,7 +56,7 @@ local function adjust(c,source,code,val,reset,count)
  local e=Effect.CreateEffect(source)
  e:SetType(EFFECT_TYPE_SINGLE) e:SetCode(code) e:SetValue(val)
  e:SetReset(reset or (RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END),count or 1)
- c:RegisterEffect(e)
+ c:RegisterEffect(packProtectionHint(e))
 end
 local function atk(c,source,n,nextturn)
  adjust(c,source,EFFECT_UPDATE_ATTACK,n,RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,nextturn and 2 or 1)
@@ -94,7 +105,7 @@ end
 local function protect(c,opponent)
  local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_SINGLE) e:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
  e:SetRange(LOCATION_MZONE) e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
- e:SetValue(function(e,re,rp) return not opponent or rp~=e:GetHandlerPlayer() end) c:RegisterEffect(e)
+ e:SetValue(function(e,re,rp) return not opponent or rp~=e:GetHandlerPlayer() end) c:RegisterEffect(packProtectionHint(e))
 end
 local function contact(c,a,b,union)
  c:EnableReviveLimit() Fusion.AddProcCode2(c,a,b,false,true)
@@ -113,7 +124,7 @@ local function equip(c,tc,tp)
 end
 local function unionbon(c,n,protection)
  local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_EQUIP) e:SetCode(EFFECT_UPDATE_ATTACK) e:SetValue(n) c:RegisterEffect(e)
- if protection then local e2=e:Clone() e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e2:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end) c:RegisterEffect(e2) end
+ if protection then local e2=e:Clone() e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e2:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end) c:RegisterEffect(packProtectionHint(e2)) end
 end
 local function equipgy(tp,tc,n)
  local g=own(tp,union,LOCATION_GRAVE)

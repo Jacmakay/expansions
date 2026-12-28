@@ -1,5 +1,16 @@
 --El Shaddoll Shekhinaga
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019809,slot))
+ return e
+end
 function s.initial_effect(c)
  c:EnableReviveLimit()
  Fusion.AddProcMix(c,false,false,190019808,s.earth)
@@ -10,10 +21,11 @@ function s.initial_effect(c)
  p:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  
  p:SetValue(s.monprotect)
- c:RegisterEffect(p)
+ c:RegisterEffect(packProtectionHint(p))
  local e=Effect.CreateEffect(c)
  e:SetCategory(CATEGORY_DESTROY|CATEGORY_SPECIAL_SUMMON|CATEGORY_DRAW)
  e:SetType(EFFECT_TYPE_IGNITION)
+ e:SetDescription(aux.Stringid(id,9))
  e:SetRange(LOCATION_MZONE)
  e:SetCountLimit(1)
  e:SetCost(s.cost)

@@ -1,4 +1,15 @@
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019648,slot))
+ return e
+end
 function s.initial_effect(c)
  c:EnableReviveLimit()
  local watch=Effect.CreateEffect(c)
@@ -12,7 +23,7 @@ function s.initial_effect(c)
  summoned:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_CONTINUOUS)
  summoned:SetCode(EVENT_SPSUMMON_SUCCESS)
  c:RegisterEffect(summoned)
- local a=Effect.CreateEffect(c) a:SetType(EFFECT_TYPE_SINGLE) a:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) a:SetValue(1) c:RegisterEffect(a)
+ local a=Effect.CreateEffect(c) a:SetType(EFFECT_TYPE_SINGLE) a:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) a:SetValue(1) c:RegisterEffect(packProtectionHint(a))
  local b=Effect.CreateEffect(c) b:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_CONTINUOUS) b:SetCode(EVENT_SPSUMMON_SUCCESS) b:SetCondition(function(e) return e:GetHandler():IsSummonType(SUMMON_TYPE_RITUAL) end) b:SetOperation(function(e,tp) Duel.SetChainLimitTillChainEnd(function(e,rp,tp) return not e:IsHasType(EFFECT_TYPE_ACTIVATE) or not e:GetHandler():IsType(TYPE_TRAP) end) end) c:RegisterEffect(b)
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_IGNITION)
