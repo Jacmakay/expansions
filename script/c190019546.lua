@@ -1,4 +1,16 @@
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019546,slot))
+ return e
+end
 function s.ship(c) return c:IsCode(160007052,160448006) end
 function s.fairy(c) return c:IsRace(RACE_FAIRY) and c:IsMonster() end
 function s.union(c) return s.fairy(c) and c:IsType(TYPE_UNION) end
@@ -45,7 +57,7 @@ function s.initial_effect(c)
  c:EnableReviveLimit() s.ign(c,s.discard,false)
  for _,code in ipairs({EFFECT_UPDATE_ATTACK,EFFECT_UPDATE_DEFENSE,EFFECT_INDESTRUCTABLE_EFFECT,EFFECT_CANNOT_TO_DECK}) do
  local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_SINGLE) e:SetCode(code) e:SetCondition(s.con)
- if code==EFFECT_UPDATE_ATTACK or code==EFFECT_UPDATE_DEFENSE then e:SetValue(1000) else e:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end) end c:RegisterEffect(e) end
+ if code==EFFECT_UPDATE_ATTACK or code==EFFECT_UPDATE_DEFENSE then e:SetValue(1000) else e:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end) end c:RegisterEffect(packProtectionHint(e)) end
 end
 function s.con(e) return Duel.IsExistingMatchingCard(s.ship,e:GetHandlerPlayer(),LOCATION_GRAVE,0,1,nil) end
 function s.tg(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return Duel.IsExistingMatchingCard(Card.IsCanTurnSet,tp,0,LOCATION_MZONE,1,nil) end end

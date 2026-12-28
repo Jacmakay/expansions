@@ -1,4 +1,15 @@
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019542,slot))
+ return e
+end
 function s.ship(c) return c:IsCode(160007052,160448006) end
 function s.fairy(c) return c:IsRace(RACE_FAIRY) and c:IsMonster() end
 function s.union(c) return s.fairy(c) and c:IsType(TYPE_UNION) end
@@ -46,7 +57,7 @@ function s.pick(c) return s.seven(c) and not c:IsCode(id) end
 function s.initial_effect(c)
  s.handproc(c) s.ign(c,s.shuffle,false)
  local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_EQUIP) e:SetCode(EFFECT_UPDATE_ATTACK) e:SetValue(1500) c:RegisterEffect(e)
- local e2=e:Clone() e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e2:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() and re:IsActiveType(TYPE_MONSTER) end) c:RegisterEffect(e2)
+ local e2=e:Clone() e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e2:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() and re:IsActiveType(TYPE_MONSTER) end) c:RegisterEffect(packProtectionHint(e2))
  local e3=Effect.CreateEffect(c) e3:SetType(EFFECT_TYPE_SINGLE) e3:SetCode(EFFECT_EQUIP_LIMIT) e3:SetValue(function(e,c) return s.seven(c) and c:IsControler(e:GetHandlerPlayer()) end) c:RegisterEffect(e3)
 end
 function s.tg(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 end end

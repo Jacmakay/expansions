@@ -1,11 +1,22 @@
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019522,slot))
+ return e
+end
 function s.buff(c,tc,code,val,n)
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_SINGLE)
  e:SetCode(code)
  e:SetValue(val)
  e:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,n or 1)
- tc:RegisterEffect(e)
+ tc:RegisterEffect(packProtectionHint(e))
 end
 function s.mark(e)
  e:GetHandler():RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,0,1)
@@ -21,7 +32,7 @@ function s.protect(c,code,opponent)
  e:SetType(EFFECT_TYPE_SINGLE)
  e:SetCode(code)
  e:SetValue(function(e,re,rp) return not opponent or rp~=e:GetHandlerPlayer() end)
- c:RegisterEffect(e)
+ c:RegisterEffect(packProtectionHint(e))
 end
 function s.returnprot(c,n)
  local e=Effect.CreateEffect(c)
@@ -42,6 +53,7 @@ function s.initial_effect(c)
  s.protect(c,EFFECT_INDESTRUCTABLE_EFFECT,false)
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_IGNITION)
+ e:SetDescription(aux.Stringid(id,9))
  e:SetRange(LOCATION_MZONE)
  e:SetCountLimit(1)
  e:SetCost(s.cost)

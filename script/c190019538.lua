@@ -1,4 +1,15 @@
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019538,slot))
+ return e
+end
 function s.ign(c,cost,hard)
  local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_IGNITION) e:SetRange(LOCATION_MZONE)
  if hard then e:SetCountLimit(1,id) else e:SetCountLimit(1) end
@@ -19,7 +30,7 @@ function s.pay(e,tp,eg,ep,ev,re,r,rp,chk)
  Duel.SendtoGrave(Duel.SelectMatchingCard(tp,Card.IsAbleToGraveAsCost,tp,LOCATION_HAND|LOCATION_ONFIELD,0,1,1,e:GetHandler()),REASON_COST)
 end
 function s.boost(c,n)
- for _,code in ipairs({EFFECT_UPDATE_ATTACK,EFFECT_UPDATE_DEFENSE}) do local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_SINGLE) e:SetCode(code) e:SetValue(n) e:SetReset(RESET_EVENT|RESETS_STANDARD) c:RegisterEffect(e) end
+ for _,code in ipairs({EFFECT_UPDATE_ATTACK,EFFECT_UPDATE_DEFENSE}) do local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_SINGLE) e:SetCode(code) e:SetValue(n) e:SetReset(RESET_EVENT|RESETS_STANDARD) c:RegisterEffect(packProtectionHint(e)) end
 end
 function s.add(tp,f,optional)
  if not Duel.IsExistingMatchingCard(f,tp,LOCATION_GRAVE,0,1,nil) then return end
@@ -28,7 +39,7 @@ function s.add(tp,f,optional)
 end
 function s.initial_effect(c)
  c:EnableReviveLimit() Fusion.AddProcMixRep(c,true,true,function(x) return s.earth(x) and s.equal(x) end,4,4)
- local p=Effect.CreateEffect(c) p:SetType(EFFECT_TYPE_SINGLE) p:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) p:SetValue(1) c:RegisterEffect(p)
+ local p=Effect.CreateEffect(c) p:SetType(EFFECT_TYPE_SINGLE) p:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) p:SetValue(1) c:RegisterEffect(packProtectionHint(p))
  local e=s.ign(c,s.recycle,false) e:SetCondition(function(e) return e:GetHandler():IsStatus(STATUS_SPSUMMON_TURN) end)
 end
 function s.op(e,tp)

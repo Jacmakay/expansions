@@ -1,4 +1,17 @@
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_HAND then slot=7
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=15
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019560,slot))
+ return e
+end
 function s.ign(c,cost,hard)
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_IGNITION) e:SetRange(LOCATION_MZONE)
@@ -32,13 +45,13 @@ function s.add(tp,f)
  if #g>0 and Duel.SendtoHand(g,nil,REASON_EFFECT)>0 then Duel.ConfirmCards(1-tp,g) return true end
 end
 function s.protect(c,code,opponent)
- local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_SINGLE) e:SetProperty(EFFECT_FLAG_SINGLE_RANGE) e:SetRange(LOCATION_MZONE) e:SetCode(code) e:SetValue(function(e,re,r,rp) return not opponent or rp~=e:GetHandlerPlayer() end) c:RegisterEffect(e)
+ local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_SINGLE) e:SetProperty(EFFECT_FLAG_SINGLE_RANGE) e:SetRange(LOCATION_MZONE) e:SetCode(code) e:SetValue(function(e,re,r,rp) return not opponent or rp~=e:GetHandlerPlayer() end) c:RegisterEffect(packProtectionHint(e))
 end
 s.n=3
 function s.initial_effect(c)
  c:EnableReviveLimit() s.name(c,160024037,LOCATION_ALL) s.protect(c,EFFECT_INDESTRUCTABLE_EFFECT,false)
  for _,ev in ipairs({EVENT_SUMMON_SUCCESS,EVENT_SPSUMMON_SUCCESS}) do
- local a=Effect.CreateEffect(c) a:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) a:SetCode(ev) a:SetRange(LOCATION_MZONE) a:SetOperation(s.lock) c:RegisterEffect(a) end
+ local a=Effect.CreateEffect(c) a:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) a:SetCode(ev) a:SetRange(LOCATION_MZONE) a:SetOperation(s.lock) c:RegisterEffect(packProtectionHint(a)) end
  s.ign(c,s.mill,false)
 end
 function s.lock(e,tp,eg)
@@ -53,5 +66,5 @@ function s.op(e,tp)
  Duel.Destroy(Duel.GetMatchingGroup(s.df,tp,0,LOCATION_MZONE,nil,c:GetDefense()),REASON_EFFECT)
  if s.canrev(e,tp) and Duel.SelectYesNo(tp,aux.Stringid(id,0)) then local x=s.rev(e,tp) if not x then return end
  s.atk(x,4000,RESET_EVENT|RESETS_STANDARD)
- for _,code in ipairs({EFFECT_INDESTRUCTABLE_EFFECT,EFFECT_CANNOT_TO_HAND,EFFECT_CANNOT_TO_DECK}) do local a=Effect.CreateEffect(c) a:SetType(EFFECT_TYPE_SINGLE) a:SetCode(code) a:SetValue(1) a:SetReset(RESET_EVENT|RESETS_STANDARD) x:RegisterEffect(a) end end
+ for _,code in ipairs({EFFECT_INDESTRUCTABLE_EFFECT,EFFECT_CANNOT_TO_HAND,EFFECT_CANNOT_TO_DECK}) do local a=Effect.CreateEffect(c) a:SetType(EFFECT_TYPE_SINGLE) a:SetCode(code) a:SetValue(1) a:SetReset(RESET_EVENT|RESETS_STANDARD) x:RegisterEffect(packProtectionHint(a)) end end
 end

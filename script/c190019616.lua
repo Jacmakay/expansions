@@ -1,5 +1,16 @@
 -- OuTerverSe Monarch of the Final Horizon (Rush Duel)
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019616,slot))
+ return e
+end
 function s.initial_effect(c)
 
  local n=Effect.CreateEffect(c)
@@ -17,10 +28,11 @@ function s.initial_effect(c)
  p:SetRange(LOCATION_MZONE)
  p:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
  p:SetValue(aux.indoval)
- c:RegisterEffect(p)
+ c:RegisterEffect(packProtectionHint(p))
 
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_IGNITION)
+ e:SetDescription(aux.Stringid(id,9))
  e:SetRange(LOCATION_MZONE)
  e:SetCountLimit(1)
  e:SetCategory(CATEGORY_SPECIAL_SUMMON|CATEGORY_TODECK)

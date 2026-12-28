@@ -1,6 +1,18 @@
 --Encounter: To My Destruction Keep Fighting!!
 --Rush Duel
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_INDESTRUCTABLE_BATTLE then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019490,slot))
+ return e
+end
 local DAWN=190019199
 function s.initial_effect(c)
     local e1=Effect.CreateEffect(c)
@@ -51,9 +63,9 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
     e1:SetTarget(s.prottg)
     e1:SetValue(1)
     e1:SetReset(RESET_PHASE+PHASE_END+RESET_OPPO_TURN)
-    Duel.RegisterEffect(e1,tp)
+    Duel.RegisterEffect(packProtectionHint(e1),tp)
     local e2=e1:Clone()
     e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e2:SetValue(function(e,re,rp) return rp==1-tp end)
-    Duel.RegisterEffect(e2,tp)
+    Duel.RegisterEffect(packProtectionHint(e2),tp)
 end

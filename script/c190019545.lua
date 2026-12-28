@@ -1,4 +1,15 @@
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019545,slot))
+ return e
+end
 function s.ship(c) return c:IsCode(160007052,160448006) end
 function s.fairy(c) return c:IsRace(RACE_FAIRY) and c:IsMonster() end
 function s.union(c) return s.fairy(c) and c:IsType(TYPE_UNION) end
@@ -43,7 +54,7 @@ function s.ign(c,cost,hard)
 end
 function s.initial_effect(c)
  c:EnableReviveLimit() s.ign(c,s.shuffle,false)
- local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e:SetRange(LOCATION_MZONE) e:SetTargetRange(LOCATION_MZONE|LOCATION_SZONE,0) e:SetTarget(function(e,c) return (c:IsLocation(LOCATION_MZONE) and c:IsFaceup() and s.fairy(c)) or (c:IsLocation(LOCATION_SZONE) and c:IsFacedown()) end) e:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end) c:RegisterEffect(e)
+ local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e:SetRange(LOCATION_MZONE) e:SetTargetRange(LOCATION_MZONE|LOCATION_SZONE,0) e:SetTarget(function(e,c) return (c:IsLocation(LOCATION_MZONE) and c:IsFaceup() and s.fairy(c)) or (c:IsLocation(LOCATION_SZONE) and c:IsFacedown()) end) e:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end) c:RegisterEffect(packProtectionHint(e))
 end
 function s.tg(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return Duel.IsExistingMatchingCard(Card.IsAbleToDeck,tp,0,LOCATION_ONFIELD,1,nil) end end
 function s.op(e,tp) Duel.SendtoDeck(Duel.SelectMatchingCard(tp,Card.IsAbleToDeck,tp,0,LOCATION_ONFIELD,1,1,nil),nil,SEQ_DECKSHUFFLE,REASON_EFFECT) end

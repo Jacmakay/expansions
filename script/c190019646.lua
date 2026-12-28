@@ -10,6 +10,7 @@ function s.initial_effect(c)
 
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_IGNITION)
+ e:SetDescription(aux.Stringid(id,9))
  e:SetRange(LOCATION_MZONE)
  e:SetCountLimit(1,id)
  e:SetCost(s.cost)

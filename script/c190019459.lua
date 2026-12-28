@@ -1,6 +1,18 @@
 -- Encounter: The Final Light of O.T.E.S.
 -- Custom Rush Duel / EDOPro | ID 190019459
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_INDESTRUCTABLE_BATTLE then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019459,slot))
+ return e
+end
 local GY=LOCATION_GRAVE
 local MZ=LOCATION_MZONE
 local EX=LOCATION_EXTRA
@@ -26,7 +38,7 @@ local function activate(c,typ,cat,cost,tg,op,hard,event,con)
     if cost then e:SetCost(cost) end
     if tg then e:SetTarget(tg) end
     e:SetOperation(op)
-    c:RegisterEffect(e)
+    c:RegisterEffect(packProtectionHint(e))
     return e
 end
 local function recycle(f,n)
@@ -91,7 +103,7 @@ local function single(c,code,value,range)
     e:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
     e:SetRange(range or MZ)
     e:SetValue(value)
-    c:RegisterEffect(e)
+    c:RegisterEffect(packProtectionHint(e))
     return e
 end
 local function temp(c,source,code,val,turns,condition)
@@ -101,7 +113,7 @@ local function temp(c,source,code,val,turns,condition)
     if val~=nil then e:SetValue(val) end
     if condition then e:SetCondition(condition) end
     e:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,turns or 1)
-    c:RegisterEffect(e)
+    c:RegisterEffect(packProtectionHint(e))
     return e
 end
 local function oppdestroy(e,re,rp) return rp==1-e:GetHandlerPlayer() end

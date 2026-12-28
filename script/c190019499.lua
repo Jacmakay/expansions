@@ -20,6 +20,20 @@
 -- and Dominus Emperor's Finality Creation (190019222).
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_INDESTRUCTABLE_BATTLE then slot=7
+ elseif code==EFFECT_CANNOT_TO_HAND then slot=6
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=5
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019499,slot))
+ return e
+end
 
 function s.initial_effect(c)
     -- The startup effect must be global: ordinary card effects in the Deck
@@ -55,12 +69,12 @@ function s.initial_effect(c)
     e7:SetRange(LOCATION_MZONE)
     e7:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
     e7:SetValue(1)
-    c:RegisterEffect(e7)
+    c:RegisterEffect(packProtectionHint(e7))
 
     -- Indestructible by card effects while Terminus is in a Monster Zone.
     local e8=e7:Clone()
     e8:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
-    c:RegisterEffect(e8)
+    c:RegisterEffect(packProtectionHint(e8))
 
     -- Neither player can return this Terminus to the Deck/Extra Deck.
     -- EFFECT_CANNOT_TO_DECK is a player-targeted field restriction;
@@ -72,14 +86,14 @@ function s.initial_effect(c)
     e9:SetCode(EFFECT_CANNOT_TO_DECK)
     e9:SetTargetRange(1,1)
     e9:SetTarget(s.decklimit)
-    c:RegisterEffect(e9)
+    c:RegisterEffect(packProtectionHint(e9))
 
     -- Neither player can return this Terminus to the hand.
     -- Use the same player-targeted restriction as the Deck protection,
     -- scoped to this Terminus only (not to every monster on the field).
     local e10=e9:Clone()
     e10:SetCode(EFFECT_CANNOT_TO_HAND)
-    c:RegisterEffect(e10)
+    c:RegisterEffect(packProtectionHint(e10))
 
     -- Permanently lock Terminus's battle position while on the field.
     -- Prevent manual changes, changes by card effects, and face-down turns.

@@ -1,11 +1,23 @@
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_IMMUNE_EFFECT then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019520,slot))
+ return e
+end
 function s.buff(c,tc,code,val,n)
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_SINGLE)
  e:SetCode(code)
  e:SetValue(val)
  e:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,n or 1)
- tc:RegisterEffect(e)
+ tc:RegisterEffect(packProtectionHint(e))
 end
 function s.mark(e)
  e:GetHandler():RegisterFlagEffect(id,RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,0,1)
@@ -21,7 +33,7 @@ function s.protect(c,code,opponent)
  e:SetType(EFFECT_TYPE_SINGLE)
  e:SetCode(code)
  e:SetValue(function(e,re,rp) return not opponent or rp~=e:GetHandlerPlayer() end)
- c:RegisterEffect(e)
+ c:RegisterEffect(packProtectionHint(e))
 end
 function s.returnprot(c,n)
  local e=Effect.CreateEffect(c)
@@ -29,7 +41,7 @@ function s.returnprot(c,n)
  e:SetCode(EFFECT_IMMUNE_EFFECT)
  e:SetValue(function(e,re) return re:GetOwnerPlayer()~=e:GetHandlerPlayer() and re:IsHasCategory(CATEGORY_TODECK) end)
  if n then e:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,n) end
- c:RegisterEffect(e)
+ c:RegisterEffect(packProtectionHint(e))
 end
 function s.initial_effect(c)
  c:EnableReviveLimit()
@@ -42,12 +54,13 @@ function s.initial_effect(c)
  c:RegisterEffect(f)
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_IGNITION)
+ e:SetDescription(aux.Stringid(id,9))
  e:SetRange(LOCATION_MZONE)
  e:SetCountLimit(1)
  e:SetCost(s.cost)
  e:SetTarget(s.tg)
  e:SetOperation(s.op)
- c:RegisterEffect(e)
+ c:RegisterEffect(packProtectionHint(e))
 end
 function s.mat(c) return c:IsRace(RACE_GALAXY) and c:IsAttribute(ATTRIBUTE_DARK) end
 function s.filter(c) return c:IsMonster() and c:IsRace(RACE_GALAXY) and c:IsAbleToDeckOrExtraAsCost() end
@@ -68,6 +81,6 @@ function s.op(e,tp)
  local p=Effect.CreateEffect(c)
  p:SetType(EFFECT_TYPE_SINGLE) p:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  p:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end)
- p:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,2) c:RegisterEffect(p)
+ p:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END,2) c:RegisterEffect(packProtectionHint(p))
  s.returnprot(c,2)
 end

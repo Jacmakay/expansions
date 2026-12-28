@@ -1,5 +1,18 @@
 -- Juragen, Harbinger of Knowledge
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_INDESTRUCTABLE_BATTLE then slot=7
+ elseif code==EFFECT_SEND_REPLACE then slot=6
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019450,slot))
+ return e
+end
 function s.initial_effect(c)
  local p=Effect.CreateEffect(c)
  p:SetType(EFFECT_TYPE_SINGLE)
@@ -7,20 +20,20 @@ function s.initial_effect(c)
  p:SetRange(LOCATION_MZONE)
  p:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  p:SetValue(1)
- c:RegisterEffect(p)
+ c:RegisterEffect(packProtectionHint(p))
  local b=p:Clone()
  b:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
  b:SetValue(function(e,other)
   return other and other:IsSummonType(SUMMON_TYPE_SPECIAL) and other:IsSummonLocation(LOCATION_GRAVE)
  end)
- c:RegisterEffect(b)
+ c:RegisterEffect(packProtectionHint(b))
  -- Do not block IsAbleToHand/IsAbleToDeck checks in any zone.
  local r=Effect.CreateEffect(c)
  r:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_CONTINUOUS)
  r:SetCode(EFFECT_SEND_REPLACE)
  r:SetRange(LOCATION_MZONE)
  r:SetTarget(s.prevent)
- c:RegisterEffect(r)
+ c:RegisterEffect(packProtectionHint(r))
  local e=Effect.CreateEffect(c)
  e:SetCategory(CATEGORY_DRAW|CATEGORY_DESTROY)
  e:SetType(EFFECT_TYPE_IGNITION)

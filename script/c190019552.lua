@@ -1,4 +1,15 @@
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019552,slot))
+ return e
+end
 local V,N,W=190019091,190019548,190019555
 function s.gz(c) return c:IsMonster() and c:IsRace(RACE_GALAXY|RACE_ZOMBIE) end
 function s.rec(c) return s.gz(c) and c:IsAbleToDeckAsCost() end
@@ -31,7 +42,7 @@ function s.contact(c,a,b)
  c:EnableReviveLimit() Fusion.AddProcMix(c,true,true,a,b)
  Fusion.AddContactProc(c,function(tp) return Duel.GetMatchingGroup(function(x) return x:IsFaceup() and x:IsAbleToDeckAsCost() end,tp,LOCATION_MZONE,0,nil) end,function(g) Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_COST|REASON_MATERIAL|REASON_FUSION) end)
 end
-function s.initial_effect(c) c:EnableReviveLimit() local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_SINGLE) e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e:SetValue(1) c:RegisterEffect(e) s.ign(c,s.cost,false) end
+function s.initial_effect(c) c:EnableReviveLimit() local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_SINGLE) e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT) e:SetValue(1) c:RegisterEffect(packProtectionHint(e)) s.ign(c,s.cost,false) end
 function s.normal(c) return c:IsMonster() and c:IsType(TYPE_NORMAL) and c:IsAbleToDeckAsCost() end
 function s.cost(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return Duel.IsExistingMatchingCard(s.normal,tp,LOCATION_GRAVE,0,1,nil) end Duel.SendtoDeck(Duel.SelectMatchingCard(tp,s.normal,tp,LOCATION_GRAVE,0,1,1,nil),nil,SEQ_DECKSHUFFLE,REASON_COST) end
 function s.pf(c) return c:IsFaceup() and c:IsCanTurnSet() end

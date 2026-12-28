@@ -1,5 +1,17 @@
 --I-A-G Deus Machina
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019501,slot))
+ return e
+end
 function s.maxmat(c,fc,sub,mg,sg,tp)
  return c:IsType(TYPE_MAXIMUM) or c:IsCode(190019504)
 end
@@ -22,7 +34,7 @@ function s.initial_effect(c)
  local b=a:Clone()
  b:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  b:SetValue(1)
- c:RegisterEffect(b)
+ c:RegisterEffect(packProtectionHint(b))
  local x=Effect.CreateEffect(c)
  x:SetDescription(aux.Stringid(id,0))
  x:SetType(EFFECT_TYPE_IGNITION)
@@ -67,8 +79,8 @@ function s.op(e,tp)
   local b=a:Clone()
   b:SetCode(EFFECT_CANNOT_TO_DECK)
   b:SetValue(1)
-  c:RegisterEffect(b)
-  local d=b:Clone()
+  c:RegisterEffect(packProtectionHint(b))
+  local d=b:Clone() do local f,g=d:GetProperty() d:SetProperty(f & ~EFFECT_FLAG_CLIENT_HINT,g) d:SetDescription(0) end
   d:SetCode(EFFECT_CANNOT_TO_HAND)
   c:RegisterEffect(d)
  end

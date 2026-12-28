@@ -1,6 +1,17 @@
 -- Blade of Finality
 -- Custom EDOPro Rush Duel script; artwork ID 190019475
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_BATTLE then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019475,slot))
+ return e
+end
 local ENFORCER=190019213
 local TERMINUS_BLADE=190019214
 local FORTUNE=190019217
@@ -52,7 +63,7 @@ local function single(c,code,value)
     e:SetRange(LOCATION_MZONE)
     e:SetCode(code)
     e:SetValue(value)
-    c:RegisterEffect(e)
+    c:RegisterEffect(packProtectionHint(e))
     return e
 end
 local function opponent_effect(e,re,rp)
@@ -64,7 +75,7 @@ local function temp(c,code,val,reset,owner)
     e:SetCode(code)
     if val~=nil then e:SetValue(val) end
     e:SetReset(RESET_EVENT|RESETS_STANDARD|reset)
-    c:RegisterEffect(e)
+    c:RegisterEffect(packProtectionHint(e))
     return e
 end
 local function battleboost(c,n)
@@ -88,7 +99,7 @@ function s.initial_effect(c)
     local b=a:Clone()
     b:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
     b:SetValue(1)
-    c:RegisterEffect(b)
+    c:RegisterEffect(packProtectionHint(b))
     local t=Effect.CreateEffect(c)
     t:SetType(EFFECT_TYPE_FIELD)
     t:SetCode(EFFECT_CANNOT_ACTIVATE)

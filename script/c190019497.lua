@@ -6,6 +6,17 @@
 -- ordinary Fusion Summoning. The 0-LP and All Futures paths don't need them.
 
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019497,slot))
+ return e
+end
 local TERMINUS_BLADE=190019214
 local TERMINUS_DRAGON=0 -- TODO: replace with the actual numeric ID
 local TERMINUS_AZALEA=0 -- TODO: replace with the actual numeric ID
@@ -37,7 +48,7 @@ function s.initial_effect(c)
             ge:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
             ge:SetCode(ev)
             ge:SetOperation(s.try_zero_summon)
-            Duel.RegisterEffect(ge,0)
+            Duel.RegisterEffect(packProtectionHint(ge),0)
         end
     end
 
@@ -55,7 +66,7 @@ function s.initial_effect(c)
     e2:SetType(EFFECT_TYPE_SINGLE)
     e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e2:SetValue(s.immune_to_opponent_destruction)
-    c:RegisterEffect(e2)
+    c:RegisterEffect(packProtectionHint(e2))
 
     -- Effectively unlimited attacks against monsters during the Battle Phase.
     -- EDOPro uses a numeric allowance rather than Lua infinity.

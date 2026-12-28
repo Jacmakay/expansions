@@ -1,5 +1,16 @@
 -- Soul Magic Dragon Aurelios
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019569,slot))
+ return e
+end
 function s.initial_effect(c)
 
  c:EnableReviveLimit()
@@ -11,7 +22,7 @@ function s.initial_effect(c)
  p:SetRange(LOCATION_MZONE)
  p:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  p:SetValue(1)
- c:RegisterEffect(p)
+ c:RegisterEffect(packProtectionHint(p))
  local a=Effect.CreateEffect(c)
  a:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_CONTINUOUS)
  a:SetCode(EVENT_SPSUMMON_SUCCESS)

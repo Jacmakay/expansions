@@ -2,6 +2,17 @@
 -- Card ID: 190019495 (keeps existing Terminus at 190019499)
 -- LIGHT / Galaxy / Effect / Level 0 / ATK 4000 / DEF 4000
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019495,slot))
+ return e
+end
 local DAWN=190019199 -- Dawn - The Fallen Destruction
 s.listed_names={DAWN}
 
@@ -54,7 +65,7 @@ function s.initial_effect(c)
     e6:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
     e6:SetRange(LOCATION_MZONE)
     e6:SetValue(s.indval)
-    c:RegisterEffect(e6)
+    c:RegisterEffect(packProtectionHint(e6))
     -- Rush Duel: once per turn per face-up instance.
     local e7=Effect.CreateEffect(c)
     e7:SetDescription(aux.Stringid(id,0))

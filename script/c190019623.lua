@@ -4,6 +4,7 @@ function s.initial_effect(c)
 
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_ACTIVATE)
+ e:SetDescription(aux.Stringid(id,9))
  e:SetCode(EVENT_FREE_CHAIN)
  e:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
  e:SetCategory(CATEGORY_TOHAND|CATEGORY_SPECIAL_SUMMON|CATEGORY_FUSION_SUMMON|CATEGORY_ATKCHANGE)

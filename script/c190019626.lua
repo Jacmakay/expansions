@@ -1,5 +1,16 @@
 -- Rose Xtrella D01 (Rush Duel)
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019626,slot))
+ return e
+end
 function s.initial_effect(c)
  local sp=Effect.CreateEffect(c)
  sp:SetType(EFFECT_TYPE_FIELD)
@@ -11,6 +22,7 @@ function s.initial_effect(c)
  local e=Effect.CreateEffect(c)
  e:SetCategory(CATEGORY_EQUIP)
  e:SetType(EFFECT_TYPE_IGNITION)
+ e:SetDescription(aux.Stringid(id,9))
  e:SetRange(LOCATION_MZONE)
  e:SetCountLimit(1)
  e:SetTarget(s.target)
@@ -49,6 +61,6 @@ function s.operation(e,tp)
   x:SetCode(pair[1])
   x:SetValue(pair[2])
   x:SetReset(RESET_EVENT|RESETS_STANDARD)
-  c:RegisterEffect(x)
+  c:RegisterEffect(packProtectionHint(x))
  end
 end

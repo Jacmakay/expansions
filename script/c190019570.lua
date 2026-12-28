@@ -1,5 +1,17 @@
 -- Nozett — Ultimate Soul Singularity
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=15
+ elseif code==EFFECT_SEND_REPLACE then slot=14
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019570,slot))
+ return e
+end
 function s.initial_effect(c)
 
  c:EnableReviveLimit()
@@ -11,7 +23,7 @@ function s.initial_effect(c)
  p:SetRange(LOCATION_MZONE)
  p:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  p:SetValue(function(e,re,rp) return rp==1-e:GetHandlerPlayer() end)
- c:RegisterEffect(p)
+ c:RegisterEffect(packProtectionHint(p))
  local a=Effect.CreateEffect(c)
  a:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_CONTINUOUS)
  a:SetCode(EVENT_SPSUMMON_SUCCESS)
@@ -34,7 +46,7 @@ function s.initial_effect(c)
   end
   return true
  end)
- c:RegisterEffect(b)
+ c:RegisterEffect(packProtectionHint(b))
 
  local e=Effect.CreateEffect(c)
  e:SetDescription(aux.Stringid(id,0))
@@ -179,7 +191,7 @@ function s.dawn(e,tp)
    a:SetTarget(function(_,x) return sealed(x) end)
   end
   a:SetReset(RESET_PHASE|PHASE_END|RESET_OPPO_TURN)
-  Duel.RegisterEffect(a,tp)
+  Duel.RegisterEffect(packProtectionHint(a),tp)
  end
 end
 s.actions={s.sage,s.raise,s.sol,s.down,s.dawn}

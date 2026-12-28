@@ -1,6 +1,18 @@
 -- Harbinger of Twin Finalities - Sovereign Beyond Time
 -- Custom EDOPro Rush Duel script; artwork ID 190019471
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_SEND_REPLACE then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019471,slot))
+ return e
+end
 local ENFORCER=190019213
 local TERMINUS_BLADE=190019214
 local FORTUNE=190019217
@@ -72,7 +84,7 @@ local function single(c,code,value)
     e:SetRange(LOCATION_MZONE)
     e:SetCode(code)
     e:SetValue(value)
-    c:RegisterEffect(e)
+    c:RegisterEffect(packProtectionHint(e))
     return e
 end
 local function opponent_effect(e,re,rp)
@@ -84,7 +96,7 @@ local function temp(c,code,val,reset,owner)
     e:SetCode(code)
     if val~=nil then e:SetValue(val) end
     e:SetReset(RESET_EVENT|RESETS_STANDARD|reset)
-    c:RegisterEffect(e)
+    c:RegisterEffect(packProtectionHint(e))
     return e
 end
 local function battleboost(c,n)
@@ -118,7 +130,7 @@ local function apply(e,tp,n)
                 x:SetCode(code)
                 x:SetValue(1)
                 x:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END|RESET_OPPO_TURN,1)
-                tc:RegisterEffect(x)
+                tc:RegisterEffect(packProtectionHint(x))
             end
             local m=Effect.CreateEffect(e:GetHandler())
             m:SetType(EFFECT_TYPE_SINGLE)
@@ -196,7 +208,7 @@ function s.initial_effect(c)
         return true
     end)
     x:SetValue(function(e,c) return c==e:GetHandler() end)
-    c:RegisterEffect(x)
+    c:RegisterEffect(packProtectionHint(x))
     activate(c,mill(3),function(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return anychoice(e,tp) end end,s.op)
 end
 function s.op(e,tp)

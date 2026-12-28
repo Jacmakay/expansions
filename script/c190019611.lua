@@ -1,5 +1,16 @@
 -- Vex Perfect Ryu Force: Shadow Cladgias | Rush Duel
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019611,slot))
+ return e
+end
 function s.initial_effect(c)
 
  local sp=Effect.CreateEffect(c)
@@ -16,10 +27,11 @@ function s.initial_effect(c)
  armor:SetRange(LOCATION_MZONE)
  armor:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
  armor:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end)
- c:RegisterEffect(armor)
+ c:RegisterEffect(packProtectionHint(armor))
 
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_IGNITION)
+ e:SetDescription(aux.Stringid(id,9))
  e:SetRange(LOCATION_MZONE)
  e:SetCountLimit(1)
  e:SetCost(s.cost)
@@ -58,7 +70,7 @@ function s.temp(c,source,code,value)
  ef:SetCode(code)
  if value~=nil then ef:SetValue(value) end
  ef:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END)
- c:RegisterEffect(ef)
+ c:RegisterEffect(packProtectionHint(ef))
 end
 
 function s.enemy(tc)

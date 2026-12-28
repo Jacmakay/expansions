@@ -1,4 +1,16 @@
 local s,id=GetID()
+-- Display protection on the original effect, with its existing scope and reset.
+local function packProtectionHint(e)
+ local code=e:GetCode()
+ local slot
+ if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
+ elseif code==EFFECT_CANNOT_TO_DECK then slot=7
+ else return e end
+ local flags,flags2=e:GetProperty()
+ e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
+ e:SetDescription(aux.Stringid(190019558,slot))
+ return e
+end
 function s.ign(c,cost,hard)
  local e=Effect.CreateEffect(c)
  e:SetType(EFFECT_TYPE_IGNITION) e:SetRange(LOCATION_MZONE)
@@ -32,7 +44,7 @@ function s.add(tp,f)
  if #g>0 and Duel.SendtoHand(g,nil,REASON_EFFECT)>0 then Duel.ConfirmCards(1-tp,g) return true end
 end
 function s.protect(c,code,opponent)
- local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_SINGLE) e:SetProperty(EFFECT_FLAG_SINGLE_RANGE) e:SetRange(LOCATION_MZONE) e:SetCode(code) e:SetValue(function(e,re,r,rp) return not opponent or rp~=e:GetHandlerPlayer() end) c:RegisterEffect(e)
+ local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_SINGLE) e:SetProperty(EFFECT_FLAG_SINGLE_RANGE) e:SetRange(LOCATION_MZONE) e:SetCode(code) e:SetValue(function(e,re,r,rp) return not opponent or rp~=e:GetHandlerPlayer() end) c:RegisterEffect(packProtectionHint(e))
 end
 function s.initial_effect(c)
  c:EnableReviveLimit() Fusion.AddProcMix(c,true,true,190019450,190019367)
