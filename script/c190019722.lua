@@ -1,16 +1,4 @@
 local s,id=GetID()
--- Display protection on the original effect, with its existing scope and reset.
-local function packProtectionHint(e)
- local code=e:GetCode()
- local slot
- if code==EFFECT_INDESTRUCTABLE_EFFECT then slot=8
- elseif code==EFFECT_INDESTRUCTABLE_BATTLE then slot=7
- else return e end
- local flags,flags2=e:GetProperty()
- e:SetProperty(flags|EFFECT_FLAG_CLIENT_HINT,flags2)
- e:SetDescription(aux.Stringid(190019722,slot))
- return e
-end
 function s.initial_effect(c)
 local e1=Effect.CreateEffect(c)
 e1:SetType(EFFECT_TYPE_SINGLE)
@@ -26,7 +14,7 @@ e2:SetRange(LOCATION_MZONE)
 e2:SetTargetRange(LOCATION_MZONE,0)
 e2:SetTarget(function(e,c) return c~=e:GetHandler() end)
 e2:SetValue(1)
-c:RegisterEffect(packProtectionHint(e2))
+c:RegisterEffect(e2)
 local e3=Effect.CreateEffect(c)
 e3:SetType(EFFECT_TYPE_FIELD)
 e3:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
@@ -34,7 +22,7 @@ e3:SetRange(LOCATION_MZONE)
 e3:SetTargetRange(LOCATION_MZONE,0)
 e3:SetTarget(function(e,c) return c~=e:GetHandler() end)
 e3:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end)
-c:RegisterEffect(packProtectionHint(e3))
+c:RegisterEffect(e3)
 local e4=Effect.CreateEffect(c)
 e4:SetType(EFFECT_TYPE_QUICK_O)
 e4:SetCode(EVENT_FREE_CHAIN)
